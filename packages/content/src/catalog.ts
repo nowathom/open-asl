@@ -4,6 +4,8 @@ import { DEMO_GUNS_SCENARIO } from './scenarios/demoGuns';
 import { DEMO_VEHICLES_SCENARIO } from './scenarios/demoVehicles';
 import { DEMO_PACIFIC_SCENARIO } from './scenarios/demoPacific';
 import { DEMO_JUNGLE_SCENARIO } from './scenarios/demoJungle';
+import { DEMO_SQUAD_LEADER_SCENARIO } from './scenarios/demoSquadLeader';
+import { SQUAD_LEADER_SCENARIOS } from './scenarios/squadLeader';
 import { COMMERCIAL_SCENARIOS } from './scenarios/commercial';
 import { SK_DOWNLOAD_SCENARIOS } from './scenarios/skFree';
 import { LMA_SCENARIOS } from './scenarios/lma';
@@ -56,7 +58,7 @@ function byCatalogue(a: ScenarioDef, b: ScenarioDef): number {
 }
 
 /** Every catalogued scenario, in catalogue order: by product (as listed in PRODUCTS), then by card number. */
-export const ALL_SCENARIOS: ScenarioDef[] = [...COMMERCIAL_SCENARIOS, ...SK_DOWNLOAD_SCENARIOS, ...ASL_CLASSIC_SCENARIOS, ...LMA_SCENARIOS, ...JAY_EXAMPLE_SCENARIOS, DEMO_SCENARIO, DEMO_GUNS_SCENARIO, DEMO_VEHICLES_SCENARIO, DEMO_PACIFIC_SCENARIO, DEMO_JUNGLE_SCENARIO, ...ASL_SCENARIOS, ...ASL_BUILDINGS_SCENARIOS, ...ASL_FACTORY_SCENARIOS, ...ASL_SEWERS_SCENARIOS, ...ASL_DEPRESSION_SCENARIOS].sort(byCatalogue);
+export const ALL_SCENARIOS: ScenarioDef[] = [...COMMERCIAL_SCENARIOS, ...SK_DOWNLOAD_SCENARIOS, ...ASL_CLASSIC_SCENARIOS, ...SQUAD_LEADER_SCENARIOS, ...LMA_SCENARIOS, ...JAY_EXAMPLE_SCENARIOS, DEMO_SCENARIO, DEMO_GUNS_SCENARIO, DEMO_VEHICLES_SCENARIO, DEMO_PACIFIC_SCENARIO, DEMO_JUNGLE_SCENARIO, DEMO_SQUAD_LEADER_SCENARIO, ...ASL_SCENARIOS, ...ASL_BUILDINGS_SCENARIOS, ...ASL_FACTORY_SCENARIOS, ...ASL_SEWERS_SCENARIOS, ...ASL_DEPRESSION_SCENARIOS].sort(byCatalogue);
 
 export const PLAYABLE_SCENARIOS: ScenarioDef[] = ALL_SCENARIOS.filter(isPlayable);
 

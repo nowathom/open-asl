@@ -1,10 +1,11 @@
 import { Engine, buildRuleset, type RuleModule } from '@asl/engine';
-import { firstSideRollModule, BATTLEFIELD_INTEGRITY_MODULE, DRAW_BREAK_MODULE, CAVES_MODULE, LATE_WAR_SS_MODULE, battlefieldIntegrityIllegal, type CavesParams, PANZERFAUST_MODULE, PTO_TERRAIN_MODULE, RIVER_MODULE, type RiverParams, SECRET_LENGTH_MODULE, PLAY_AREA_MODULE, type PlayAreaParams, SK4_TERRAIN, aslCoreModules, aslConcealmentModules, scenarioRuleset, type CounterDef, type SecretLengthParams, type SpecialAmmoDef, exitVpCondition, panzerfaustModule, pfDeniedBySsr, piecesModule, sk1CoreModules, sk2CoreModules, sk3CoreModules, sk4CoreModules, turnModule, type ScenarioDef, type Statics, optionalMgDefs, saDefs, vehicleFtDefs, ARMORED_CUPOLA_MODULE, armoredCupolaDef, type ArmoredCupolaParams, vehicleMgDefs } from '@asl/rules';
+import { firstSideRollModule, BATTLEFIELD_INTEGRITY_MODULE, DRAW_BREAK_MODULE, CAVES_MODULE, LATE_WAR_SS_MODULE, battlefieldIntegrityIllegal, type CavesParams, PANZERFAUST_MODULE, PTO_TERRAIN_MODULE, RIVER_MODULE, type RiverParams, SECRET_LENGTH_MODULE, PLAY_AREA_MODULE, type PlayAreaParams, SK4_TERRAIN, aslCoreModules, aslConcealmentModules, scenarioRuleset, type CounterDef, type SecretLengthParams, type SpecialAmmoDef, exitVpCondition, panzerfaustModule, pfDeniedBySsr, piecesModule, sk1CoreModules, slCoreModules, sk2CoreModules, sk3CoreModules, sk4CoreModules, turnModule, type ScenarioDef, type Statics, optionalMgDefs, saDefs, vehicleFtDefs, ARMORED_CUPOLA_MODULE, armoredCupolaDef, type ArmoredCupolaParams, vehicleMgDefs } from '@asl/rules';
 import { FACTORY_MODULE, FLAT_HILLS_MODULE, NO_BUILDING_MODULE, NO_MOVEMENT_GUNS_MODULE, type FlatHillsParams, type NoBuildingParams, SSR_MODULES, type NoMovementGunsParams, type FactoryParams, type RedrawTerrainParams } from './ssr';
-import { ASSETS, COUNTERS, SK1_COUNTER_IDS, aslExtraCounters, lateWarSsCounters, sk1Counters, sk2Counters, sk3Counters, sk4Counters, withCanister } from './counters';
+import { ASSETS, COUNTERS, SK1_COUNTER_IDS, aslExtraCounters, lateWarSsCounters, sk1Counters, slCounters, sk2Counters, sk3Counters, sk4Counters, withCanister } from './counters';
 
 const SK1_IDS = new Set(SK1_COUNTER_IDS);
 import { buildMap, type BoardSource, type PtoMapOptions } from './maps';
+import { SL_TABLES } from './slTables';
 import { SK1_TABLES } from './tables';
 import { extensionOf } from './extensions';
 
@@ -87,6 +88,12 @@ export function needsPanzerfaust(scenario: ScenarioDef): boolean {
   );
 }
 
+/** A counter Squad Leader's Game Set I infantry rules play: a squad, half-squad, leader or machine gun. */
+function isSlInfantry(id: string): boolean {
+  const d = COUNTERS[id];
+  return d?.kind === 'squad' || d?.kind === 'hs' || d?.kind === 'leader' || (d?.kind === 'sw' && ['LMG', 'MMG', 'HMG'].includes(d.type));
+}
+
 /**
  * The ruleset a scenario plays under: SK1, SK1 + SK2 modules when it needs them, or all three with
  * vehicles. A full ASL scenario ('asl-full') installs every SK module and then the ASL modules,
@@ -111,6 +118,11 @@ export function rulesetFor(scenario: ScenarioDef) {
     // "Roll Die to Determine Who Moves First" goes last: its wrapper of the start of play runs before every other one.
     const firstRoll = scenario.firstSideRoll ? [firstSideRollModule] : [];
     return buildRuleset('asl-full', [piecesModule, turnModule, ...sk1CoreModules, ...sk2CoreModules, ...sk3CoreModules, ...panzerfaust, ...core, ...ssr.filter((m) => !core.includes(m)), ...firstRoll]);
+  }
+  if (scenarioRuleset(scenario) === 'squad-leader') {
+    // Only Game Set I's infantry so far: refuse what would silently play by Starter Kit rules.
+    if (needsSk4(scenario) || !scenario.forces.every((f) => f.units.every((u) => [u.def, ...(u.withSw ?? [])].every(isSlInfantry)))) throw new Error(`${scenario.id}: Squad Leader plays Infantry and machine guns only so far`);
+    return buildRuleset('squad-leader', [piecesModule, turnModule, ...sk1CoreModules, ...slCoreModules, ...ssr]);
   }
   if (needsSk4(scenario)) {
     // SK4 installs some SSR modules as core rules (hidden units for the Japanese 10%, SK4 8.1.8.5): a card listing the same module adds nothing.
@@ -211,10 +223,10 @@ export function staticsFor(scenario: ScenarioDef, opts: GameMapOptions = {}): St
   if (moreEdges.length) map = buildMap(placements, { ...mapOpts, stagingEdges: [...(mapOpts.stagingEdges ?? []), ...moreEdges] });
   return {
     map,
-    counters: withSpecialAmmo(extension?.counters ? extension.counters() : needsSk4(scenario) ? sk4Counters() : scenarioRuleset(scenario) === 'full-asl' ? fullAslCounters(scenario) : needsSk3(scenario) ? sk3Counters() : needsSk2(scenario) ? sk2Counters() : sk1Counters(), scenario),
+    counters: withSpecialAmmo(extension?.counters ? extension.counters() : scenarioRuleset(scenario) === 'squad-leader' ? slCounters(scenario) : needsSk4(scenario) ? sk4Counters() : scenarioRuleset(scenario) === 'full-asl' ? fullAslCounters(scenario) : needsSk3(scenario) ? sk3Counters() : needsSk2(scenario) ? sk2Counters() : sk1Counters(), scenario),
     terrain: SK4_TERRAIN,
     // A historical module may play on its own charts.
-    tables: extension?.tables ?? SK1_TABLES,
+    tables: extension?.tables ?? (scenarioRuleset(scenario) === 'squad-leader' ? SL_TABLES : SK1_TABLES),
     scenario,
   };
 }

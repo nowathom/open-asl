@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_SCENARIOS, ASL_TESTBED_SCENARIO, COMMERCIAL_SCENARIOS, isPlayable, rulesetFor, scenariosOfRuleset, staticsFor } from '../src';
+import { ALL_SCENARIOS, ASL_TESTBED_SCENARIO, COMMERCIAL_SCENARIOS, DEMO_SQUAD_LEADER_SCENARIO, DEMO_VEHICLES_SCENARIO, isPlayable, rulesetFor, scenariosOfRuleset, staticsFor } from '../src';
 import { aslCoreModules, aslConcealmentModules, piecesModule, scenarioRuleset, sk1CoreModules, sk2CoreModules, sk3CoreModules, turnModule } from '@asl/rules';
 
 /**
@@ -92,5 +92,11 @@ describe('rulesets', () => {
     expect(scenariosOfRuleset('starter-kit').map((s) => s.id)).not.toContain('asl-testbed');
     // It has the full counter set, like an SK3 game.
     expect(staticsFor(ASL_TESTBED_SCENARIO).counters['ru.447']).toBeDefined();
+  });
+
+  it('plays Squad Leader on its own ruleset, for development only, and refuses what it cannot play yet', () => {
+    expect(rulesetFor(DEMO_SQUAD_LEADER_SCENARIO).id).toBe('squad-leader');
+    expect(scenariosOfRuleset('squad-leader').map((s) => [s.id, s.devOnly])).toEqual([['sl-1', true], ['demo-squad-leader', true]]);
+    expect(() => rulesetFor({ ...DEMO_VEHICLES_SCENARIO, ruleset: 'squad-leader' })).toThrow(/Infantry and machine guns only/);
   });
 });

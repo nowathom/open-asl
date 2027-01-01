@@ -1,4 +1,4 @@
-import { CZ_DEF, CZ_DEF_ID, CZ5_DEF, CZ5_DEF_ID, UNKNOWN_DEF, UNKNOWN_DEF_ID, vehicleMgDefs, type CounterDef, type GunDef, type MmcDef, type SmcDef, type SpecialAmmoDef, type VehicleDef } from '@asl/rules';
+import { CZ_DEF, CZ_DEF_ID, CZ5_DEF, CZ5_DEF_ID, UNKNOWN_DEF, UNKNOWN_DEF_ID, vehicleMgDefs, type CounterDef, type GunDef, type MmcDef, type ScenarioDef, type SmcDef, type SpecialAmmoDef, type VehicleDef } from '@asl/rules';
 import generated from './generated/counters.json';
 import assets from './generated/assets.json';
 import { MODULE_COUNTER_ART, MODULE_GUNS } from './commercial/counters';
@@ -587,6 +587,41 @@ export function countersFor(ids: string[], charts: Record<string, string[][]>[],
 
 /** SK1 counters with the SK1 chart applied. */
 export const sk1Counters = (): Record<string, CounterDef> => countersFor(SK1_COUNTER_IDS, [SK1_NATIONALITY_CHART], ['ge', 'ru', 'am']);
+
+/** Squad Leader's machine guns as printed in 1977: FP (also the penetration factor, SL 2.8), range and breakdown number. */
+const SL_MGS: Record<string, { fp: number; range: number; b: number }> = {
+  'ge.LMG': { fp: 2, range: 8, b: 12 },
+  'ge.MMG': { fp: 4, range: 12, b: 12 },
+  'ge.HMG': { fp: 6, range: 16, b: 12 },
+  'ru.LMG': { fp: 2, range: 6, b: 10 },
+  'ru.MMG': { fp: 4, range: 10, b: 11 },
+  'am.MMG': { fp: 4, range: 12, b: 12 },
+  'am.HMG': { fp: 8, range: 20, b: 12 },
+};
+/** Squad and crew portage points (SL 5.7); a leader's are worked out by the rules. */
+const SL_MG_PP: Record<string, number> = { LMG: 1, MMG: 4, HMG: 5 };
+
+/** A Squad Leader counter: none of the Starter Kit's Smoke, Assault Fire, ROF, half-squads and ELR replacements. */
+function slCounter(d: CounterDef): CounterDef {
+  if (d.kind === 'sw') {
+    const { rof: _rof, ...sw } = d;
+    return { ...sw, ...SL_MGS[d.id], ...(SL_MG_PP[d.type] !== undefined ? { pp: SL_MG_PP[d.type]! } : {}), ...(d.repair !== undefined ? { repair: 1 } : {}) };
+  }
+  if (d.kind === 'leader') {
+    const { elrReplacement: _elr, ...leader } = d;
+    return leader;
+  }
+  if (d.kind !== 'squad') return d;
+  const { smoke: _smoke, elrReplacement: _elr, reducesTo: _hs, ...squad } = d;
+  return { ...squad, assaultFire: false };
+}
+
+/** Squad Leader's Infantry so far: the SK1 counters, and any other the order of battle names (the Guards' 6-2-8s). */
+export function slCounters(scenario: ScenarioDef): Record<string, CounterDef> {
+  const out = sk1Counters();
+  for (const f of scenario.forces) for (const u of f.units) for (const id of [u.def, ...(u.withSw ?? [])]) if (!out[id] && COUNTERS[id]) out[id] = { ...COUNTERS[id] };
+  return Object.fromEntries(Object.entries(out).map(([id, d]) => [id, slCounter(d)]));
+}
 
 /** SK1 + SK2 counters with both charts applied. */
 export const sk2Counters = (): Record<string, CounterDef> =>
