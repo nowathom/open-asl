@@ -1163,4 +1163,10 @@ export const panels = {
   /** `notes` says why the Kill Number is not the usual one. */
   'panels.closeCombat.killNotes':
     '{notes}: final DR < {kill} eliminates, = {kill} Casualty Reduction',
+  /** Squad Leader rules (in development): Defensive Fire at units in the hexes they moved through. */
+  'panels.slReturn.title': 'Fire at movers in a hex they crossed',
+  'panels.slReturn.fireAt': 'Movers returned to {hex}: fire at them there',
+  'panels.slReturn.choice': '{hex} ({count})',
+  'panels.slReturn.hint': 'Put the units that crossed this hex back in it for one attack (SL 16.1)',
+  'panels.slReturn.cancel': 'Send them back',
 } as const satisfies Catalog;

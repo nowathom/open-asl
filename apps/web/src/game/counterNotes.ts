@@ -1,3 +1,4 @@
+import { slCountersShown } from './assets';
 import { COUNTERS } from '@asl/content';
 import { smokeDispenserLabel, type CounterDef, type SpecialAmmoDef, type VehicleDef } from '@asl/rules';
 import { defLabel } from './describe';
@@ -115,11 +116,11 @@ export function counterNotes(d: CounterDef, fullAsl = false): string[] {
     return n;
   }
   const quality = keyIn(QUALITY, d.quality);
-  const n = [quality ? t(quality) : d.quality, t('game.counterNotes.fp', { fp: d.fp }), t('game.counterNotes.range', { range: d.range }), t('game.counterNotes.moraleBroken', { morale: d.morale, broken: d.brokenMorale })];
+  const n = [...(slCountersShown() ? [] : [quality ? t(quality) : d.quality]), t('game.counterNotes.fp', { fp: d.fp }), t('game.counterNotes.range', { range: d.range }), t('game.counterNotes.moraleBroken', { morale: d.morale, broken: d.brokenMorale })];
   if (d.assaultFire) n.push(t('game.counterNotes.assaultFire'));
   if (d.smoke) n.push(t('game.counterNotes.smokeExponent', { smoke: d.smoke }));
   if (d.selfRally) n.push(t('game.counterNotes.selfRalliesBoxed'));
-  if (d.elrExempt) n.push(t('game.counterNotes.elrExempt'));
+  if (d.elrExempt && !slCountersShown()) n.push(t('game.counterNotes.elrExempt'));
   else if (d.elrReplacement) n.push(t('game.counterNotes.elrReplacement', { unit: label(d.elrReplacement) }));
   if (d.reducesTo) n.push(t('game.counterNotes.reducesTo', { unit: label(d.reducesTo) }));
   return n;

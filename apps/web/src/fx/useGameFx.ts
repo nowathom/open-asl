@@ -178,7 +178,7 @@ interface SniperStep {
 /* ----------------------------------------------------------------------------- helpers */
 
 const resultText = (r: IftResult) =>
-  r.kind === 'none' ? t('fx.useGameFx.noEffect') : r.kind === 'KIA' ? t('fx.useGameFx.kia', { n: String(r.n) }) : r.kind === 'K' ? t('fx.useGameFx.k', { n: String(r.n) }) : r.kind === 'MC' ? t('fx.useGameFx.mc', { n: String(r.n) }) : r.kind;
+  r.kind === 'none' ? t('fx.useGameFx.noEffect') : r.kind === 'KIA' ? t('fx.useGameFx.kia', { n: String(r.n ?? '') }) : r.kind === 'K' ? t('fx.useGameFx.k', { n: String(r.n) }) : r.kind === 'MC' ? t('fx.useGameFx.mc', { n: String(r.n) }) : r.kind;
 
 const OUTCOME_TEXT = {
   passed: { text: 'fx.useGameFx.passed', color: 0x9fe07a, tone: 'good' },

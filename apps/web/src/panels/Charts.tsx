@@ -7,6 +7,7 @@ import {
   IFT_HE,
   SK1_TABLES,
   SK2_COUNTER_IDS,
+  SL_TABLES,
   TO_HIT,
   FULL_ASL_ONLY_TK,
   TO_KILL_AP,
@@ -41,6 +42,8 @@ interface Props {
   nationalities?: string[];
   /** A full ASL game: the binder shows the ASLRB chapter-divider charts (aslCharts/) instead of the Starter Kit's. */
   fullAsl?: boolean;
+  /** A classic Squad Leader game: the binder shows that game's own two tables, and none of the Starter Kit's lists. */
+  squadLeader?: boolean;
 }
 
 type SectionId =
@@ -57,19 +60,26 @@ const SECTIONS: { id: SectionId; name: D.ChartText; blurb: D.ChartText }[] = [
   { id: 'sequence', name: 'charts.section.sequence', blurb: 'charts.section.sequenceBlurb' },
 ];
 
-/** The section last open, by binder (Starter Kit, full ASL), so the charts reopen where they were left. */
-const lastSection: { sk: string; asl: string } = { sk: 'fire', asl: 'fire' };
+/** The sections with a Squad Leader table to draw. */
+const SL_SECTIONS: typeof SECTIONS = [
+  { id: 'fire', name: 'charts.section.fire', blurb: 'charts.fire.iftTitle' },
+  { id: 'cc', name: 'charts.section.cc', blurb: 'charts.cc.cctTitle' },
+];
+
+/** The section last open, by binder (Starter Kit, full ASL, Squad Leader), so the charts reopen where they were left. */
+const lastSection: { sk: string; asl: string; sl: string } = { sk: 'fire', asl: 'fire', sl: 'fire' };
 
 /** The quick-reference charts over the game. Opened with C or the top-bar button; 1–9 or ←/→ step through the sections. */
-export function ChartsDialog({ onClose, nationalities, fullAsl }: Props) {
+export function ChartsDialog({ onClose, nationalities, fullAsl, squadLeader }: Props) {
   return (
     <div className="set-backdrop" onClick={onClose}>
       <ChartsBinder
         onClose={onClose}
         nationalities={nationalities}
         fullAsl={fullAsl}
+        squadLeader={squadLeader}
         onPopOut={() => {
-          openChartsWindow(nationalities, fullAsl);
+          openChartsWindow(nationalities, fullAsl, squadLeader);
           onClose();
         }}
       />
@@ -81,10 +91,10 @@ export function ChartsDialog({ onClose, nationalities, fullAsl }: Props) {
 const CHARTS_WINDOW = 'open-asl-charts';
 
 /** Open the charts in a window of their own (`/charts`), to keep beside the game or on a second screen. */
-export function openChartsWindow(nationalities?: string[], fullAsl?: boolean) {
+export function openChartsWindow(nationalities?: string[], fullAsl?: boolean, squadLeader?: boolean) {
   const params = [
     ...(nationalities?.length ? [`n=${encodeURIComponent(nationalities.join(','))}`] : []),
-    ...(fullAsl ? ['r=full'] : []),
+    ...(fullAsl ? ['r=full'] : squadLeader ? ['r=sl'] : []),
   ];
   const q = params.length ? `?${params.join('&')}` : '';
   const w = window.open(`/charts${q}`, CHARTS_WINDOW, 'popup,width=1180,height=820');
@@ -97,10 +107,9 @@ export function ChartsWindow() {
     () => new URLSearchParams(window.location.search).get('n')?.split(',').filter(Boolean),
     [],
   );
-  const fullAsl = useMemo(
-    () => new URLSearchParams(window.location.search).get('r') === 'full',
-    [],
-  );
+  const ruleset = useMemo(() => new URLSearchParams(window.location.search).get('r'), []);
+  const fullAsl = ruleset === 'full';
+  const squadLeader = ruleset === 'sl';
   useEffect(() => {
     const title = document.title;
     document.title = t('charts.binder.windowTitle');
@@ -114,6 +123,7 @@ export function ChartsWindow() {
         windowed
         nationalities={nationalities}
         fullAsl={fullAsl}
+        squadLeader={squadLeader}
         onClose={() => window.close()}
       />
     </div>
@@ -125,12 +135,13 @@ function ChartsBinder({
   onClose,
   nationalities,
   fullAsl,
+  squadLeader,
   onPopOut,
   windowed,
 }: Props & { onPopOut?(): void; windowed?: boolean }) {
-  const mode = fullAsl ? 'asl' : 'sk';
+  const mode = fullAsl ? 'asl' : squadLeader ? 'sl' : 'sk';
   const sections: { id: string; name: D.ChartText | AslText; blurb: D.ChartText | AslText }[] =
-    fullAsl ? ASL_TABS : SECTIONS;
+    fullAsl ? ASL_TABS : squadLeader ? SL_SECTIONS : SECTIONS;
   const [chosen, setSection] = useState<string>(lastSection[mode]);
   const section = sections.some((s) => s.id === chosen) ? chosen : sections[0]!.id;
   useEffect(() => {
@@ -160,8 +171,8 @@ function ChartsBinder({
   }, [section, sections, onClose]);
 
   const body: Record<SectionId, () => ReactNode> = {
-    fire: () => <FireSection />,
-    cc: () => <CloseCombatSection />,
+    fire: () => (squadLeader ? <IftCard sl /> : <FireSection />),
+    cc: () => (squadLeader ? <SlCctCard /> : <CloseCombatSection />),
     morale: () => <MoraleSection />,
     move: () => <MovementSection />,
     terrain: () => <TerrainSection />,
@@ -370,7 +381,7 @@ const iftLabel = (r: IftResult) =>
   r.kind === 'none'
     ? ''
     : r.kind === 'KIA'
-      ? `${r.n}KIA`
+      ? `${r.n ?? ''}KIA`
       : r.kind === 'K'
         ? `K/${r.n}`
         : r.kind === 'MC'
@@ -378,32 +389,36 @@ const iftLabel = (r: IftResult) =>
           : r.kind;
 
 /** The IFT, drawn from the engine's table: the Starter Kit's, or under the full ASL title (A7), whose numbers are the same. */
-function IftCard({ asl }: { asl?: boolean }) {
+function IftCard({ asl, sl }: { asl?: boolean; sl?: boolean }) {
+  const tables = sl ? SL_TABLES : SK1_TABLES;
+  const columns: readonly number[] = tables.iftColumns;
   // Crosshair: the hovered cell lights its row and column, as a finger would on the paper chart.
   const [hover, setHover] = useState<[number, number] | null>(null);
   return (
     <Card
       title={asl ? t('aslCharts.ift.title') : t('charts.fire.iftTitle')}
-      refs={asl ? 'A7' : 'SK1 3.4'}
+      refs={asl ? 'A7' : sl ? 'SL 10.3' : 'SK1 3.4'}
       wide
     >
       <div className="ch-scroll">
         <table className="ch-ift" onMouseLeave={() => setHover(null)}>
           <thead>
-            <tr className="he">
-              <th className="corner">{t('charts.fire.iftHe')} →</th>
-              {IFT_COLUMNS.map((c, ci) => (
-                <th key={c} className={hover?.[1] === ci ? 'hl' : ''}>
-                  {IFT_HE[c]}
-                </th>
-              ))}
-            </tr>
+            {!sl && (
+              <tr className="he">
+                <th className="corner">{t('charts.fire.iftHe')} →</th>
+                {IFT_COLUMNS.map((c, ci) => (
+                  <th key={c} className={hover?.[1] === ci ? 'hl' : ''}>
+                    {IFT_HE[c]}
+                  </th>
+                ))}
+              </tr>
+            )}
             <tr>
               <th className="corner">
                 <span>{t('charts.fire.iftFp')} →</span>
                 <span>{t('charts.fire.iftDr')} ↓</span>
               </th>
-              {IFT_COLUMNS.map((c, ci) => (
+              {columns.map((c, ci) => (
                 <th key={c} className={hover?.[1] === ci ? 'hl' : ''}>
                   {c === 36 ? '36+' : c}
                 </th>
@@ -416,8 +431,8 @@ function IftCard({ asl }: { asl?: boolean }) {
                 <th className={hover?.[0] === ri ? 'hl' : ''}>
                   {dr === 0 ? '≤0' : dr === 15 ? '≥15' : dr}
                 </th>
-                {IFT_COLUMNS.map((c, ci) => {
-                  const r = SK1_TABLES.ift(c, dr);
+                {columns.map((c, ci) => {
+                  const r = tables.ift(c, dr);
                   const on = hover?.[0] === ri || hover?.[1] === ci;
                   return (
                     <td
@@ -434,7 +449,7 @@ function IftCard({ asl }: { asl?: boolean }) {
           </tbody>
         </table>
       </div>
-      {!asl && (
+      {!asl && !sl && (
         <dl className="ch-key">
           {D.IFT_RESULTS.map((r) => (
             <div key={r.code}>
@@ -539,6 +554,32 @@ function CctCards({ asl }: { asl?: boolean }) {
         <Bullets items={D.HTH_RULES} />
       </Card>
     </>
+  );
+}
+
+/** The Squad Leader Close Combat Table: at the Kill Number or less the attacked units are eliminated (SL 20.3). */
+function SlCctCard() {
+  return (
+    <Card title={t('charts.cc.cctTitle')} refs="SL 20.3" wide>
+      <div className="ch-scroll">
+        <table className="ch-cct">
+          <tbody>
+            <tr>
+              <th>{t('charts.cc.odds')}</th>
+              {SL_TABLES.ccOddsColumns.map((c) => (
+                <td key={c}>{c.replace(':', '-')}</td>
+              ))}
+            </tr>
+            <tr className="kill">
+              <th>{t('charts.cc.kill')}</th>
+              {SL_TABLES.ccOddsColumns.map((c) => (
+                <td key={c}>{SL_TABLES.ccKill(c)}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }
 

@@ -174,9 +174,13 @@ const catalog: Catalog = await load(language);
 const pluralRules = new Intl.PluralRules(locale);
 if (typeof document !== 'undefined') document.documentElement.lang = locale;
 
+let overlay: Catalog | null = null;
+/** Messages worded for one game, over every language's, until called with null (see `useEdition`). */
+export const overlayMessages = (messages: Catalog | null) => void (overlay = messages);
+
 /** The message's text: for one with plural forms, the form `count` takes. */
 function pick(key: string, params: Readonly<Record<string, unknown>> | undefined): string {
-  const message = catalog[key] ?? (en as Catalog)[key] ?? key;
+  const message = overlay?.[key] ?? catalog[key] ?? (en as Catalog)[key] ?? key;
   if (typeof message === 'string') return message;
   const count = params?.['count'];
   const form = typeof count === 'number' ? pluralRules.select(count) : 'other';
@@ -193,24 +197,32 @@ export const listAnd = (items: readonly string[]): string => andFormat.format(it
 /** Choices joined the way the language lists them: "A or B", "A, B or C"; in French "A, B ou C". */
 export const listOr = (items: readonly string[]): string => orFormat.format(items);
 
+/** While one game's own messages show, the Starter Kit's and the ASLRB's rule numbers are left out: they are another rulebook's. */
+const ownCites = (text: string): string =>
+  overlay ? text.replace(/\s*\((?:SK ?[1-4]|ASLRB)\b[^()]*\)/g, '') : text;
+
 /** A placeholder with no value stays as written, braces and all, so a missing value shows rather than vanishes. */
 const PLACEHOLDER = /\{(\w+)\}/g;
 
 /** The text of a message, its placeholders filled. */
 export function t<K extends MessageKey>(key: K, ...[params]: Args<K, string | number>): string {
   const text = pick(key, params);
-  if (!params) return text;
+  if (!params) return ownCites(text);
   const values: Readonly<Record<string, string | number>> = params;
-  return text.replace(PLACEHOLDER, (all, name: string) =>
-    name in values ? String(values[name]) : all,
+  return ownCites(
+    text.replace(PLACEHOLDER, (all, name: string) => (name in values ? String(values[name]) : all)),
   );
 }
 
 /** A message whose placeholders may be elements (a bold name, a key cap): a React node. */
 export function tx<K extends MessageKey>(key: K, ...[params]: Args<K, ReactNode>): ReactNode {
-  const text = pick(key, params);
-  if (!params) return text;
+  const message = pick(key, params);
+  if (!params) return ownCites(message);
   const values: Readonly<Record<string, ReactNode>> = params;
+  // A rule number is the one placeholder in text that is always a string: filled first, so that its brackets go with it.
+  const text = ownCites(
+    message.replace('{rule}', (all) => (typeof values['rule'] === 'string' ? values['rule'] : all)),
+  );
   // `split` with a capturing group alternates text and placeholder names: odd indexes are names.
   const parts = text
     .split(PLACEHOLDER)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
-import { FULL_ASL_RELEASED, RULESETS, isRulesetId, rulesetsFor, type RulesetId, type RulesetInfo } from '@asl/platform';
+import { FULL_ASL_RELEASED, isRulesetId, rulesetsFor, type RulesetId, type RulesetInfo } from '@asl/platform';
 import { useMember } from '../auth/AuthProvider';
 import { usingEmulators } from '../firebase';
 
@@ -23,9 +23,9 @@ export function useFullAslGate(): boolean | null {
   return admin;
 }
 
-/** The rulesets this player may enter (Full ASL only behind the gate). */
+/** The rulesets this player may enter (Full ASL only behind the gate, Squad Leader only against the emulators). */
 export function useRulesets(): ReadonlyArray<RulesetInfo> {
-  return rulesetsFor(useFullAslGate() === true);
+  return rulesetsFor(useFullAslGate() === true, undefined, usingEmulators);
 }
 
 /** The ruleset of the lobby being shown, from the route (`/app/:ruleset/...`). */
@@ -34,4 +34,4 @@ export function useLobbyRuleset(): RulesetId {
   return isRulesetId(ruleset) ? ruleset : 'starter-kit';
 }
 
-export const rulesetName = (id: RulesetId): string => RULESETS.find((r) => r.id === id)?.name ?? id;
+export const rulesetName = (id: RulesetId): string => rulesetsFor(true, undefined, true).find((r) => r.id === id)?.name ?? id;

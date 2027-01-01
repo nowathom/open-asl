@@ -1,11 +1,24 @@
-import { ASSETS } from '@asl/content';
+import { ASSETS, COUNTERS } from '@asl/content';
+import type { CounterDef } from '@asl/rules';
 import { privateBoardArt } from './privateBoards';
+import { slCounterFace, slMarkerFace } from './slCounterArt';
 
 const BASE = (import.meta.env.VITE_ASSET_BASE as string | undefined) ?? '';
 
 export const assetUrl = (path: string) => `${BASE}/${path}`;
 
+let slCounters: Readonly<Record<string, CounterDef>> | null = null;
+/** Draw these counters as Squad Leader's (`slCounterArt`), until called with null (see `useEdition`). */
+export const showSlCounters = (counters: Readonly<Record<string, CounterDef>> | null) => void (slCounters = counters);
+/** A counter as the game on screen plays it. */
+export const counterShown = (id: string): CounterDef | undefined => slCounters?.[id] ?? COUNTERS[id];
+/** Whether the screen shows Squad Leader's counters. */
+export const slCountersShown = () => slCounters !== null;
+
 export function counterImage(defId: string, flipped: boolean): string | null {
+  const sl = slCounters?.[defId];
+  const own = sl && slCounterFace(sl, flipped);
+  if (own) return own;
   const a = ASSETS.counters[defId];
   if (!a) return null;
   return assetUrl(flipped && a.back ? a.back : a.front);
@@ -25,6 +38,8 @@ export function counterFace(defId: string, flipped: boolean, limbered: boolean):
 export const hasBack = (defId: string) => !!ASSETS.counters[defId]?.back;
 
 export const markerImage = (name: string) => {
+  const own = slCounters && slMarkerFace(name);
+  if (own) return own;
   const path = ASSETS.markers[name] ?? extraMarkers[name];
   return path ? assetUrl(path) : null;
 };

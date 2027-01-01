@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import type { SideId } from '@asl/engine';
 import { COUNTERS, availableBoards, boardHexes, productById, scenarioName, scenarioNumber, turnsLabel } from '@asl/content';
 import { CONVOY_EXIT_VC, mpText, chartLabel, forceChartVp, forcePieceIds, scenarioLeaderNames, scenarioHexName, type ConvoyExitVcParams, type CounterDef, type ForceChartParams, type ScenarioDef, type ScenarioForce, type SpecialAmmoDef, type VariableReinforcementsParams, type VehicleDef } from '@asl/rules';
-import { assetUrl, counterImage } from '../game/assets';
+import { assetUrl, counterImage, counterShown } from '../game/assets';
+import { useEdition } from '../game/edition';
 import { NamedCounterPortrait } from '../game/CounterPortrait';
 import { NATION, defLabel } from '../game/describe';
 import { Emblem } from '../fx/TurnChit';
@@ -435,7 +436,7 @@ function sideCounters(sc: ScenarioDef, side: SideId): CounterDef[] {
   for (const v of variableReinforcementRules(sc)) if (v.side === side) ids.add(v.def);
   for (const c of forceChartRules(sc)) if (c.side === side) for (const d of c.defs) ids.add(d);
   return [...ids]
-    .map((id) => COUNTERS[id])
+    .map((id) => counterShown(id))
     .filter((d): d is CounterDef => !!d)
     .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || defLabel(b).localeCompare(defLabel(a)));
 }
@@ -454,7 +455,7 @@ function variableFor(sc: ScenarioDef, f: ScenarioForce): { def: string; rule: st
 
 /** A counter with how many of it, as the card prints them. */
 function Chit({ def, count, name }: { def: string; count: number | string; name?: string | undefined }) {
-  const d = COUNTERS[def];
+  const d = counterShown(def);
   const img = counterImage(def, false);
   const label = (d ? defLabel(d) : def) + (name ? ` (${name})` : '');
   return (
@@ -722,6 +723,7 @@ function ExpandedMap({ scenario: sc, boardNote, onClose }: { scenario: ScenarioD
  * Shown in the lobby before a game and from the top bar during one.
  */
 export function Briefing({ scenario: sc, balance, onBalance, children }: Props) {
+  useEdition(sc);
   const code = scenarioNumber(sc);
   const name = scenarioName(sc);
   const leaderNames = scenarioLeaderNames(sc);
@@ -910,9 +912,14 @@ export function Briefing({ scenario: sc, balance, onBalance, children }: Props) 
               </span>
               {t('panels.briefing.orderOfBattle', { side: s.name })}
               <span className="brief-ob-elr">
-                {t('panels.briefing.elr', { elr: s.elr })}
-                {Object.entries(s.elrs ?? {}).map(([n, e]) => ` (${sc.nationalityNames?.[n] ?? NATION[n] ?? n} ${e})`)}
-                {s.san !== undefined && <span title={t('panels.briefing.sanTitle')}> · {t('panels.briefing.san', { san: s.san })}</span>} · {t('panels.briefing.counters', { n: sideCounterCount(sc, s.side) })}
+                {sc.ruleset !== 'squad-leader' && (
+                  <>
+                    {t('panels.briefing.elr', { elr: s.elr })}
+                    {Object.entries(s.elrs ?? {}).map(([n, e]) => ` (${sc.nationalityNames?.[n] ?? NATION[n] ?? n} ${e})`)}
+                    {s.san === undefined && ' · '}
+                  </>
+                )}
+                {s.san !== undefined && <span title={t('panels.briefing.sanTitle')}> · {t('panels.briefing.san', { san: s.san })} · </span>}{t('panels.briefing.counters', { n: sideCounterCount(sc, s.side) })}
               </span>
             </h4>
             <div className="brief-forces">

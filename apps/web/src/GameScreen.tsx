@@ -236,6 +236,7 @@ import { carryEntries, hardenCauseText, hardenEntries, hardenMark, hardenQuestio
 import { elrShown, integrityCell, regainAsk } from './game/integrity';
 import { choiceMarks, noQuarterBadges, prisonerEntries, surrenderClick, surrenderHover, surrenderView, type PrisonerEntry } from './game/prisoners';
 import { counterImage, markerImage } from './game/assets';
+import { useEdition } from './game/edition';
 import { gunCrewRefusal, isMotorcycleDef, setupTowIllegal, hasLeftMap, limberFireBar, passengersOf, pushCost as pushCostOf, streetBuildings, towedGunOf, reverseFactor, reversing, hdMustStopIllegal, hullTurnRefusal, esbDrm, esbMax, isSaPiece, isVehicleFtPiece, vehicleFtOf, inherentFormHeld, inherentSwOf } from '@asl/rules';
 import { DirectorPicker, GunComposer } from './panels/GunComposer';
 import type { SmokeThrow } from '@asl/rules';
@@ -344,6 +345,7 @@ import { useEntryGroupsPicker } from './panels/EntryGroupsPicker';
 import { useEntryTurnsPicker } from './panels/EntryTurnsPicker';
 import { useEntryStretchPicker } from './panels/EntryStretchPicker';
 import { useGameLengthPicker } from './panels/GameLengthPicker';
+import { SlReturnPanel } from './panels/SlReturnPanel';
 import { StackInspector } from './panels/StackInspector';
 import { ConnectionBox } from './panels/ConnectionBox';
 import { CloseCombat } from './panels/CloseCombat';
@@ -595,6 +597,7 @@ function VehicleEntryMp({ hexLabel, destinations, left, mf, fullAsl, check, ente
 }
 
 function GameScreenView({ scenario, session, matchId, viewKey, onQuit, onResolvingChange, onShown, slow = false, aside, aar = null, awards = null, quitLabel, players, settingsExtra, ss, moduleClock }: Props) {
+  useEdition(scenario);
   const { engine } = session;
   const [fxLevel, setFxLevel] = useFxLevel();
   // The screen shows the game as far as the dice have been revealed (see usePresentation).
@@ -1348,6 +1351,8 @@ function GameScreenView({ scenario, session, matchId, viewKey, onQuit, onResolvi
       ? t('screen.rout.reasonUnseen')
       : r.kind === 'water'
       ? t('screen.rout.reasonWater', { hex: hexLabel(r.hex) })
+      : r.kind === 'noCover'
+      ? t('screen.rout.reasonNoCover', { hex: hexLabel(r.hex) })
       : r.kind === 'adjacent'
       ? t('screen.rout.reasonAdjacent', { enemy: pieceLabel(env, state.pieces[r.enemy]), hex: hexLabel(r.hex) })
       : t('screen.rout.reasonOpenGround', { enemy: pieceLabel(env, state.pieces[r.enemy]), hex: hexLabel(r.hex) });
@@ -7450,7 +7455,8 @@ function GameScreenView({ scenario, session, matchId, viewKey, onQuit, onResolvi
           // Assault Movement greyed with the engine's refusal (Cavalry, A13.5); full ASL Dash (ASLRB A4.63) likewise.
           const road = statics.map.neighbors(hex).some((h) => (statics.map.hex(h)?.features ?? []).some((f) => f === 'road' || f.startsWith('road:')));
           const moveAs = moveAsRefusals(env, units, (a) => plain(session.check(a as never)), { halted: haltedMove, moveErr, road });
-          items.push(
+          // Squad Leader has one way to move (SL 5).
+          if (scenario.ruleset !== 'squad-leader') items.push(
             group(t('screen.infantryMove.moveAs'), [
               action(t('screen.infantryMove.doubleTime'), () => start(true, false), { disabled: !!haltedMove || (!!dtErr && !moveErr), hint: haltedMove ?? (dtErr && !moveErr ? dtErr : ewdHint(t('screen.infantryMove.doubleTimeHint'))) }),
               ...(dtSomeItems.length ? [group(t('screen.infantryMove.dtSome'), dtSomeItems, { icon: '»', hint: t('screen.infantryMove.dtSomeHint', { rule: ruleCite('doubleTime', fullAslRules) }) })] : []),
@@ -9651,6 +9657,7 @@ function GameScreenView({ scenario, session, matchId, viewKey, onQuit, onResolvi
             )}
           </>
         )}
+        {owner && !resolving && scenarioRuleset(statics.scenario) === 'squad-leader' && <SlReturnPanel env={env} legal={legal} hexName={hexLabel} run={run} />}
         {fx.callout && <CalloutBanner callout={fx.callout} />}
         {/* Full ASL Offboard Artillery (ASLRB C1): the battery card, the radio's DR and the Battery Access draw as they play. */}
         {hasNight && <NightLayer env={shownEnv} paneRef={paneRef} level={fxLevel} plays={fx.oba} viewer={session.mySide !== undefined ? session.mySide : (decision?.owner ?? null)} toClient={hexToClient} />}
@@ -9696,7 +9703,7 @@ function GameScreenView({ scenario, session, matchId, viewKey, onQuit, onResolvi
           </section>
         )}{settingsExtra}</>} onClose={() => setSettings(false)} />}
         {shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />}
-        {charts && <ChartsDialog nationalities={scenario.sides.flatMap((s) => s.nationalities ?? [s.nationality])} fullAsl={scenario.ruleset === 'full-asl'} onClose={() => setCharts(false)} />}
+        {charts && <ChartsDialog nationalities={scenario.sides.flatMap((s) => s.nationalities ?? [s.nationality])} fullAsl={scenario.ruleset === 'full-asl'} squadLeader={scenario.ruleset === 'squad-leader'} onClose={() => setCharts(false)} />}
         {prisonerAsk && (
           // Full ASL Massacre (ASLRB A20.4): its lasting consequences listed before it is done.
           <Modal title={prisonerAsk.confirm!.title} kicker={PHASE_NAME[phase] ?? phase}>

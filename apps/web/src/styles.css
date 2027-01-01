@@ -831,6 +831,14 @@ input[type='checkbox'] { accent-color: var(--brass); width: 16px; height: 16px; 
 }
 .fx-off .your-call, .fx-off .board-glow, .fx-off .hud .end-btn.attention { animation: none; }
 
+/* Squad Leader Defensive Fire: the hexes movers crossed. */
+.sl-return {
+  position: absolute; left: 50%; bottom: calc(52px + var(--strip-clear, 0px)); z-index: 4; transform: translateX(-50%);
+  display: grid; gap: 8px; max-width: min(620px, calc(100% - 28px)); box-sizing: border-box; padding: 10px 14px;
+  background: rgba(14, 17, 14, 0.94); border: 1px solid var(--line-hi); border-left: 4px solid var(--brass); border-radius: 4px;
+}
+.sl-return-choices { display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto; }
+
 /* ================================================================== dice tray */
 .dice-tray { position: absolute; left: 14px; bottom: calc(52px + var(--strip-clear, 0px)); z-index: 6; display: grid; gap: 8px; pointer-events: none; width: 320px; }
 /* Moved aside from a Sniper sequence playing under it (its counter, line, ring, words and choice handles stay in view). */

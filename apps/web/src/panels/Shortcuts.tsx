@@ -1,3 +1,4 @@
+import { slCountersShown } from '../game/assets';
 import { Modal } from '../ui/Modal';
 import { t, type MessageKey } from '../i18n';
 
@@ -28,6 +29,9 @@ const KEYS: Row[] = [
   [['S'], 'panels.shortcuts.delay'],
   [[{ name: 'panels.shortcuts.keyEsc' }], 'panels.shortcuts.back'],
 ];
+
+/** Keys for vehicles and for fire during the enemy's move, neither of which a Squad Leader game has. */
+const NOT_IN_SL: ReadonlySet<ShortcutKey> = new Set<ShortcutKey>(['panels.shortcuts.pass', 'panels.shortcuts.hull', 'panels.shortcuts.turret', 'panels.shortcuts.delay']);
 
 const MOUSE: Row[] = [
   [[{ name: 'panels.shortcuts.rightClick' }], 'panels.shortcuts.wheel'],
@@ -71,7 +75,7 @@ export function ShortcutsDialog({ onClose }: Props) {
     <Modal title={t('panels.shortcuts.title')} kicker={t('panels.shortcuts.kicker')} onClose={onClose}>
       <section>
         <h3>{t('panels.shortcuts.keyboard')}</h3>
-        {table(KEYS)}
+        {table(slCountersShown() ? KEYS.filter(([, what]) => !NOT_IN_SL.has(what)) : KEYS)}
       </section>
       <section>
         <h3>{t('panels.shortcuts.mouse')}</h3>

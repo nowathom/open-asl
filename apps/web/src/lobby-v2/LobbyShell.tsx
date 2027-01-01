@@ -11,6 +11,7 @@ import { usePublicProfile } from '../profile/usePublicProfile';
 import { LobbyIdleGuard } from './LobbyIdleGuard';
 import { OutgoingInvites } from '../invites/InviteListener';
 import { AvailabilityToggle } from './Availability';
+import { usingEmulators } from '../firebase';
 import { LobbyChatDock } from './LobbyChatDock';
 import { rulesetName, useFullAslGate } from './ruleset';
 import { SeasonNavLink, SeasonStrip } from '../deployment';
@@ -38,7 +39,7 @@ export function LobbyShell() {
   const publicRecord = usePublicProfile(user.uid, true).profile;
   // Full ASL is open only behind the development gate; anything else unknown goes back to the choice.
   if (ruleset === 'full-asl' && fullAsl === null) return null;
-  if (!isRulesetId(ruleset) || (ruleset === 'full-asl' && !fullAsl)) return <Navigate to="/app?change=1" replace />;
+  if (!isRulesetId(ruleset) || (ruleset === 'full-asl' && !fullAsl) || (ruleset === 'squad-leader' && !usingEmulators)) return <Navigate to="/app?change=1" replace />;
   return (
     <div className="command-shell">
       <LobbyIdleGuard />
@@ -62,7 +63,7 @@ export function LobbyShell() {
         </div>
       </header>
       <div className="ruleset-ribbon">
-        <span>{t('lobby.lobbyShell.ruleset')}</span><b>{rulesetName(ruleset)}</b>{ruleset === 'full-asl' && !FULL_ASL_RELEASED && <small className="ruleset-dev">{t('lobby.lobbyShell.inDevelopment')}</small>}
+        <span>{t('lobby.lobbyShell.ruleset')}</span><b>{rulesetName(ruleset)}</b>{(ruleset === 'squad-leader' || (ruleset === 'full-asl' && !FULL_ASL_RELEASED)) && <small className="ruleset-dev">{t('lobby.lobbyShell.inDevelopment')}</small>}
         <Link to="/app?change=1">{t('lobby.lobbyShell.change')}</Link>
       </div>
       {settings && <SettingsPanel fx={fx} onFx={setFx} weatherFx={weatherFx} onWeatherFx={setWeatherFx} callStrip={callStrip} onCallStrip={setCallStrip} stackCard={stackCard} onStackCard={setStackCard} followAction={followAction} onFollowAction={setFollowAction} onClose={() => setSettings(false)} />}

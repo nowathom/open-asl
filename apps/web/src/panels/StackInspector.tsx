@@ -7,7 +7,7 @@ import { controlLine } from '../game/victory';
 import type { HexId, Piece, PieceId, QueryEnv } from '@asl/engine';
 import { GYRO_EXT, type GyroRecord, isArmoredCupola, isCz, leaderName, czAt, entrenchmentAt, entrenchmentName, entrenchmentRoom, hexName, isEntrenched, locKey, realConcealedAt, stunLabel } from '@asl/rules';
 import { AMMO_NAME, haltedUnits, hexOfLoc, isCaveLoc, ppOf, terrainOf, acquisitionsAt, ammoOut, coveredArc, defOf, fireMarker, gunIdent, isWeaponDef, levelOfLoc, locOf, locationsOf, moveState, shownFireMarker, smokeDrm, smokeGrenades, stackOrder, swHeldBy, unitsInHex, unpossessedWeaponsAt, unpossessedWeaponsInHex, type Statics } from '@asl/rules';
-import { banzaiMarker, counterFace, hasBack, markerImage } from '../game/assets';
+import { banzaiMarker, counterFace, hasBack, markerImage, slCountersShown } from '../game/assets';
 import { ownCzNote, qmarkArt, standInNote } from '../game/cz58Entries';
 import { counterNotes, latwToHit } from '../game/counterNotes';
 import { defLabel, nationName, pieceLabel } from '../game/describe';
@@ -199,7 +199,7 @@ export function StackInspector({ env, hex, selected, selectable, onToggle, actin
     const b = env.explain('sw.breakdown', { sw: p.id, ...(user ? { user } : {}) }, null);
     const rof = env.explain('sw.rof', { sw: p.id, ...(user ? { user } : {}) }, 0);
     // A Starter Kit rule's number is left off in a full ASL game, where the ASLRB governs (its own rules cite it).
-    const shownRef = (ref: string | undefined) => (ref && !(fullAslGame && /^SK\d/.test(ref)) ? ref : undefined);
+    const shownRef = (ref: string | undefined) => (ref && !((fullAslGame || slCountersShown()) && /^SK\d/.test(ref)) ? ref : undefined);
     const why = [...b.trace, ...rof.trace].filter((t) => t.label && !t.suppressedBy && !t.secret && t.before !== t.after).map((t) => `${t.label}${shownRef(t.ref) ? ` (${shownRef(t.ref)})` : ''}`);
     const lowered = why.length > 0;
     const text = `${rof.value ? ` ${t('panels.stackInspector.rof', { n: rof.value })}` : printedRof ? ` ${t('panels.stackInspector.noRof')}` : ''}${lowered && b.value !== null ? ` ${t('panels.stackInspector.breakdown', { n: b.value })}` : ''}`;

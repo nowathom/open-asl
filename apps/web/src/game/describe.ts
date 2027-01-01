@@ -75,7 +75,7 @@ const clearName = (kind: string): string | undefined => {
 const CLEAR_RULE: Record<string, string> = { wire: 'B24.73', rubble: 'B24.71', roadblock: 'B24.76', mines: 'B24.74', setDc: 'B24.75', drift: 'E3.751, B24.76' };
 // The IFT results keep their chart forms ("1KIA", "K/2", "1MC"); the engine's own kinds pass through.
 const resultText = (r: IftResult) =>
-  r.kind === 'none' ? t('game.describe.noEffect') : r.kind === 'KIA' ? `${r.n}KIA` : r.kind === 'K' ? `K/${r.n}` : r.kind === 'MC' ? `${r.n}MC` : r.kind;
+  r.kind === 'none' ? t('game.describe.noEffect') : r.kind === 'KIA' ? `${r.n ?? ''}KIA` : r.kind === 'K' ? `K/${r.n}` : r.kind === 'MC' ? `${r.n}MC` : r.kind;
 
 /** Why a SW did not keep its Rate of Fire (SK1 1.2.4, 3.2). */
 const ROF_LOSS = {
@@ -626,6 +626,7 @@ export function describeEvents(env: QueryEnv, events: LoggedEvent[], viewer: Sid
       }
       case 'sk1.fire.attack': {
         const dr = p['dr'] as [number, number];
+        if (p['penetration']) out.push({ seq: e.seq, kind: 'fire', text: t('game.describe.slPenetration', { hex: hexLabel((p['attack'] as { target: string }).target) }) });
         {
           const ar = p['area'] as { targets: string[]; fp: number } | undefined;
           // An Overrun's DRM every target shares (its leadership, D7.16; a hexside TEM, D7.15): told again on each result,
@@ -3160,6 +3161,17 @@ export function describeEvents(env: QueryEnv, events: LoggedEvent[], viewer: Sid
         out.push({ seq: e.seq, kind: 'move', text: t(p['mounted'] ? 'game.describe.cavMount' : 'game.describe.cavDismount', { units, horse: name(p['horse'] as string), cost: String(p['cost']) }) });
         break;
       }
+      case 'sl.berserk': {
+        const unit = name(p['unit'] as string);
+        const text = p['by']
+          ? t(p['joined'] ? 'game.describe.slBerserkJoins' : 'game.describe.slBerserkStays', { unit, leader: name(p['by'] as string), roll: String(p['final']), target: String(p['target']) })
+          : t('game.describe.slBerserk', { unit });
+        out.push({ seq: e.seq, kind: 'check', text });
+        break;
+      }
+      case 'sl.movers.returned':
+        out.push({ seq: e.seq, kind: 'move', text: t('game.describe.slReturned', { units: Object.keys(p['from'] as object).map(name).join(', '), hex: p['target'] as string }) });
+        break;
       // A move taken back (move.cancel): said only when it takes back a declaration the log told, a Gallop (ASLRB A13.36) or a
       // Double Time declared before any MF was spent (A4.5), each with its CX.
       case 'sk1.move.cancelled': {

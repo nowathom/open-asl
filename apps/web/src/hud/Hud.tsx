@@ -404,7 +404,7 @@ export function Hud({ scenario, length, phases, phase, turn, attacker, acting, s
             </span>
           ))}
         </div>
-        <Ratings sc={scenario} sideName={sideName} elrNow={elrNow} sanNow={sanNow} {...(sniperMarks ? { sniperMarks } : {})} integrity={integrity} onLedger={onTally} />
+        {scenario.ruleset !== 'squad-leader' && <Ratings sc={scenario} sideName={sideName} elrNow={elrNow} sanNow={sanNow} {...(sniperMarks ? { sniperMarks } : {})} integrity={integrity} onLedger={onTally} />}
         <WeatherChip weather={weather} windAngle={windAngle} aslWind={aslWind} night={night} />
         <div className={`phase-strip side-${attacker}`} style={{ ['--def-side' as string]: `var(--${defender})` }}>
           {setup ? (

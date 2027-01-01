@@ -69,6 +69,7 @@ export const screen = {
   'screen.rout.reasonAdjacent': 'adjacent to {enemy} in {hex}',
   'screen.rout.reasonOpenGround': 'in Open Ground in the LOS and range of {enemy} in {hex}',
   'screen.rout.reasonUnseen': 'a Known enemy unit you may not inspect forces it (ASLRB A10.5, A12.16)',
+  'screen.rout.reasonNoCover': 'outside woods and buildings in {hex}: it must seek cover (SL 13.4)',
   'screen.rout.reasonWater': 'IN the Water Obstacle {hex}: a broken unit there must rout out (ASLRB B21.43)',
   'screen.rout.cannotRoutInto': '{unit} cannot rout into {hex}',
   /** Why a unit may not rout into a hex: `why` is the rules' reason. */

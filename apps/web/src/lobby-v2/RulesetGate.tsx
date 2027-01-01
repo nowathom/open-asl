@@ -24,7 +24,7 @@ export function RulesetGate() {
             disabled={!ruleset.enabled}
             onClick={() => { sessionStorage.setItem('asl.ruleset', ruleset.id); navigate(`/app/${ruleset.id}/home`); }}
           >
-            <span className="ruleset-option__status">{!ruleset.enabled ? t('lobby.rulesetGate.comingSoon') : ruleset.id === 'full-asl' && !FULL_ASL_RELEASED ? t('lobby.rulesetGate.inDevelopment') : t('lobby.rulesetGate.available')}</span>
+            <span className="ruleset-option__status">{!ruleset.enabled ? t('lobby.rulesetGate.comingSoon') : ruleset.id === 'squad-leader' || (ruleset.id === 'full-asl' && !FULL_ASL_RELEASED) ? t('lobby.rulesetGate.inDevelopment') : t('lobby.rulesetGate.available')}</span>
             <b>{ruleset.name}</b>
             <span>{ruleset.description}</span>
           </button>

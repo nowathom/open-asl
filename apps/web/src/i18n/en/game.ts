@@ -1000,6 +1000,7 @@ export const game = {
   'game.heatOfBattle.carriedWho': '{wounded}: be carried by the {carrier} (5 PP, A17.2)',
   'game.heatOfBattle.carriedHint':
     'The {carrier} carries him for five PP: they move as one stack on its MF, its portage five PP more (a MF less for each PP over its IPC); his 2 MF leader bonus still applies (ASLRB A17.2, A4.42)',
+  'game.heatOfBattle.slBerserkLine': 'Berserk: takes no Morale Check, and charges the nearest enemy in its LOS (SL 18.4)',
   'game.heatOfBattle.berserkLine':
     'Berserk: Morale 10, 8 MF; charges at the start of its MPh (A15.4)',
   'game.heatOfBattle.heroLine': 'Hero: -1 to any attack he is part of (A15.24)',
@@ -2602,6 +2603,13 @@ export const game = {
   'game.describe.cavHorseMerged': '{horse} and the other HS Horse become one squad Horse for the Recombined squad (A13.32)',
   'game.describe.cavGallop': '{horse} Gallops: +{add} MF, CX (A13.36)',
   /** A move taken back before any MF was spent; `units` the stack, `horses` the Horses whose Gallop it takes back. */
+  /** Squad Leader rules: `units` put back in `hex`, a hex they crossed, to be fired at. */
+  'game.describe.slPenetration': 'The machine gun fire penetrates to {hex}, with the same dice roll (SL 17.5)',
+  'game.describe.slBerserk': '{unit} goes berserk (SL 18.4)',
+  /** `roll` and `target` are numbers: a 2DR with the leader's modifier, and the Morale less 4 it must not exceed. */
+  'game.describe.slBerserkJoins': '{unit} joins the berserk {leader}: {roll} against {target} (SL 18.5)',
+  'game.describe.slBerserkStays': '{unit} does not join the berserk {leader}: {roll} against {target} (SL 18.5)',
+  'game.describe.slReturned': '{units}: fired at in {hex}, which they moved through (SL 16.1)',
   'game.describe.moveCancelledGallop': '{units}: move cancelled: the Gallop of {horses} and its CX are taken back (ASLRB A13.36)',
   /** As moveCancelledGallop; `dt` the units whose Double Time it takes back. */
   'game.describe.moveCancelledDoubleTime': '{units}: move cancelled: the Double Time of {dt} and its CX are taken back (ASLRB A4.5)',

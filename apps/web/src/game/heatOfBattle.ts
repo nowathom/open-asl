@@ -1,5 +1,5 @@
 import type { Decision, HexId, Piece, PieceId, QueryEnv, SideId } from '@asl/engine';
-import { HARDEN_DECISION, actionIllegal, carriedBy, carrierOf, defLabel, defOf, directorIllegal, hexNamer, isHeroDef, isHeroic, locOf, statics, type FireMode, type HardenQuestion } from '@asl/rules';
+import { HARDEN_DECISION, SL_BERSERK, actionIllegal, carriedBy, carrierOf, defLabel, defOf, directorIllegal, hexNamer, isHeroDef, isHeroic, locOf, statics, type FireMode, type HardenQuestion } from '@asl/rules';
 import { t } from '../i18n';
 
 /*
@@ -183,13 +183,15 @@ export function woundMarker(p: Piece): string | null {
 }
 /** VASL's Heroic counter above a heroic leader who is not wounded (ASLRB A15.21; wounded, `woundMarker` gives HeroicB). */
 export const heroicMarker = (p: Piece): string | null => (p.tags['heroic'] === true && !p.tags['wounds'] ? 'Heroic' : null);
-/** VASL's Berserk counter above each berserk unit (ASLRB A15.4). */
-export const berserkMarker = (p: Piece): string | null => (p.tags['berserk'] === true ? 'Berserk' : null);
+const isBerserkPiece = (p: Piece) => p.tags['berserk'] === true || p.tags[SL_BERSERK] === true;
+/** VASL's Berserk counter above each berserk unit (ASLRB A15.4, SL 18.4). */
+export const berserkMarker = (p: Piece): string | null => (isBerserkPiece(p) ? 'Berserk' : null);
 
 /** The StackPeek lines of a hero, a heroic leader, a berserk unit, a carried man and his carrier, each with its marker. */
 export function hobLines(env: QueryEnv, p: Piece): { label: string; marker?: string }[] {
   const out: { label: string; marker?: string }[] = [];
   if (p.tags['berserk'] === true) out.push({ label: t('game.heatOfBattle.berserkLine'), marker: 'Berserk' });
+  if (p.tags[SL_BERSERK] === true) out.push({ label: t('game.heatOfBattle.slBerserkLine'), marker: 'Berserk' });
   if (isHeroDef(env, p)) out.push({ label: t('game.heatOfBattle.heroLine') });
   else if (isHeroic(p))
     out.push({ label: t('game.heatOfBattle.heroicLine'), ...(p.tags['wounds'] ? {} : { marker: 'Heroic' }) });
