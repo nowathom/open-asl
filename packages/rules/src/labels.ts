@@ -1,6 +1,6 @@
 import type { GameState, Piece } from '@asl/engine';
 import { boardOfHex, stripBoard } from './common/map';
-import { defOf } from './common/pieces';
+import { defOf, statics } from './common/pieces';
 import type { CounterDef, ScenarioDef } from './common/statics';
 import { gunIdents } from './sk2/status';
 import { forcePieceIds } from './sk1/scenario';
@@ -180,13 +180,18 @@ const HEX_RE = /\b(?:[a-z]{1,3}|\d{1,2})[A-Z]{1,2}\d{1,2}(?::(?:\d+|pb|cave|roof
 const SCENARIO_ID_RE = /^[a-z]{2}\.(?:\d+\.\d+\.[a-z]{2}|cg)\./;
 const unseen = (tok: string) => (SCENARIO_ID_RE.test(tok) ? '?' : tok);
 
+/** `text` without its references to Starter Kit and ASL rules: "(SK1 3.2)", "(ASLRB A7.4)". */
+export const withoutSkCites = (text: string): string => text.replace(/\s*\((?:SK ?[1-4]|ASLRB)\b[^()]*\)/g, '');
+
 /**
  * Engine messages name pieces by id ("ge.1.0.ge.467.1") and hexes with their board letter
  * ("yN5", a Location "uK4:1"). Rewrite them for people: "German 4-6-7 in N5", "N5" (on a map of several boards "yN5", as
  * hexName), "K4 level 1", nation names for side codes.
  */
 export function humanize(env: { statics: unknown; state: GameState }, text: string): string {
-  return text
+  // Squad Leader runs on the Starter Kit's modules, but its players have another rulebook: no number beats a wrong one.
+  const own = statics(env).scenario.ruleset === 'squad-leader' ? withoutSkCites(text).replace(/squad-equivalents/g, 'squads').replace(/Final Fire/g, 'Defensive Fire') : text;
+  return own
     .replace(ID_RE, (tok) => {
       // A sentence's own full stop may trail the id.
       const id = tok.replace(/[.-]+$/, '');

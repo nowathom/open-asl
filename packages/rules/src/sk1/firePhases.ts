@@ -17,6 +17,8 @@ declare module '@asl/engine' {
      * judges it by ASLRB A9.73 (vehicular weapons, the DFPh limit of A8.4).
      */
     'sw.destroyIllegal': { ctx: { sw: string; side: string }; value: string | null };
+    /** Whether destroying a weapon is a use of it by its possessor `unit` (SK1 4.0); true by default, false in Squad Leader (SL 17.8). */
+    'sw.destroyIsUse': { ctx: { sw: string; unit: string }; value: boolean };
     /** A DRM to a placed DC's attack on `target` beyond its TEM and the placer's CX (S70: -2 against a Cave). */
     'dc.drm': { ctx: { target: LocId; /** The DC attacking (full ASL: where its placer was, ASLRB B30.31). */ dc?: string }; value: number };
   }
@@ -89,6 +91,7 @@ export function destroyWeapon(ctx: Ctx, swId: string) {
   const holder = pieceOf(ctx, (s.loc as { by: string }).by);
   const used = swUsedThisPhase(ctx, holder) + 1;
   ctx.emit('piece.eliminated', { id: swId, reason: 'voluntarily destroyed' });
+  if (!ctx.query('sw.destroyIsUse', { sw: swId, unit: holder.id }, true)) return;
   const m = mmc(ctx, holder);
   setTags(ctx, holder.id, {
     [T.firedSw]: true,

@@ -32,6 +32,8 @@ declare module '@asl/engine' {
      * asks that it be armed (A26.11) and leaves out a hex rubbled from the ground for the building (B24.1).
      */
     'control.gains': { ctx: { unit: PieceId; scope: ControlScope }; value: boolean };
+    /** Whether a SMC gains Control as an MMC does (Squad Leader: any unbroken unit); false by default. */
+    'control.smcGains': { ctx: { unit: PieceId }; value: boolean };
     /**
      * Whether `unit` keeps the other side from gaining Control at `scope`, or (`afv`) from an AFV Controlling its Location
      * (A26.12; SK4 Definitions). The Starter Kit: any Personnel unit or vehicle (SK1/SK4 Definitions "without the presence of
@@ -2141,7 +2143,7 @@ export function nextControl(ctx: QueryEnv, prev: ControlState, counts: (p: Piece
 
 /** A Good Order Infantry MMC not in Bypass: one that may gain Control where `'control.gains'` lets it (A26.11; SK1 2.0). */
 function controlGainer(env: QueryEnv, p: Piece, bypassing?: Set<PieceId> | null): boolean {
-  return !!mmc(env, p) && isGoodOrder(env, p) && !isBroken(p) && !bypassing?.has(p.id);
+  return (!!mmc(env, p) || (!!smc(env, p) && env.query('control.smcGains', { unit: p.id }, false))) && isGoodOrder(env, p) && !isBroken(p) && !bypassing?.has(p.id);
 }
 
 /** Whether `p` may gain Control at `scope` (A26.11-A26.14; SK1 2.0): a Good Order MMC not in Bypass, as the rules allow. */

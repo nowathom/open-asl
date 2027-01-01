@@ -150,6 +150,10 @@ declare module '@asl/engine' {
      * False by default.
      */
     'rout.oneHexAnyWay': { ctx: { unit: PieceId }; value: boolean };
+    /** Why a broken unit must rout, or null, by a ruleset with its own test (Squad Leader); undefined leaves it to SK1 3.6's. */
+    'rout.requirement': { ctx: { unit: PieceId }; value: RoutReason | null | undefined };
+    /** The course a rout must keep to, by a ruleset with its own (Squad Leader); null leaves it to SK1 3.6's. */
+    'rout.course': { ctx: { unit: PieceId; at: LocId; start: LocId; spent: number; mf: number; seen: ReadonlySet<LocId> }; value: RoutCourse | null };
   }
 }
 
@@ -287,12 +291,20 @@ export interface RoutDesignation {
   to: LocId;
 }
 
+/** Where a rout may go from where it stands: its next steps, whether it may end there, where it can end, and why not elsewhere. */
+export interface RoutCourse {
+  steps: LocId[];
+  mayStop: boolean;
+  ends: LocId[];
+  why: string;
+}
+
 /**
  * Why a broken unit must rout. `unseen`: only in what its owner is told (`pendingRouts`), when the enemy that forces it is one
  * he may not see or inspect (full ASL A12.16: beneath the top counter of a stack out of the LOS of all his Good Order ground
  * units), so he learns that the unit must rout but not which enemy unit or weapon makes it.
  */
-export type RoutReason = { kind: 'adjacent' | 'openGround'; enemy: PieceId; hex: HexId } | { kind: 'water'; hex: HexId; enemy?: undefined } | { kind: 'unseen'; hex?: undefined; enemy?: undefined };
+export type RoutReason = { kind: 'noCover'; hex: HexId; enemy?: undefined } | { kind: 'adjacent' | 'openGround'; enemy: PieceId; hex: HexId } | { kind: 'water'; hex: HexId; enemy?: undefined } | { kind: 'unseen'; hex?: undefined; enemy?: undefined };
 
 /**
  * Must this broken unit rout (SK1 3.6)? Yes when it is adjacent to an unbroken Known Enemy Unit,
@@ -307,6 +319,8 @@ export function routRequirement(env: QueryEnv, unit: Piece): RoutReason | null {
   const node = nodeOf(env, unit);
   if (!node || !isBroken(unit) || inMelee(env, locOf(env.state, unit))) return null;
   if (env.query('rout.notForced', { unit: unit.id }, false)) return null;
+  const own = env.query('rout.requirement', { unit: unit.id }, undefined);
+  if (own !== undefined) return own;
   if (env.query('rout.mustLeave', { unit: unit.id, loc: node }, false)) return { kind: 'water', hex: hexOfLoc(node) };
   const enemies = knownEnemyUnits(env, unit.side)
     .filter((e) => !isBroken(e) && env.query('rout.forcesAdjacent', { enemy: e.id }, true))
@@ -348,7 +362,7 @@ function toldReason(env: QueryEnv, unit: Piece, listed: RoutReason | undefined):
   if (!r) return { kind: 'unseen' };
   // Only the water reason names no enemy; an Open Ground or ADJACENT reason without one comes from a view that holds no
   // such enemy (its id scrubbed from a recorded reason), so it is not named.
-  if (!r.enemy) return r.kind === 'water' ? r : { kind: 'unseen' };
+  if (!r.enemy) return r.kind === 'water' || r.kind === 'noCover' ? r : { kind: 'unseen' };
   const e = env.state.pieces[r.enemy];
   const shown = !!e && isVisibleTo(env, e, unit.side) && env.query('piece.inspectableBy', { piece: e.id, viewer: unit.side }, true);
   return shown ? r : { kind: 'unseen' };
@@ -686,6 +700,9 @@ export function planRout(env: QueryEnv, unitId: PieceId): RoutPlan {
 }
 
 function planRoutNow(env: QueryEnv, unitId: PieceId): RoutPlan {
+  const at = nodeOf(env, pieceOf(env, unitId))!;
+  const own = env.query('rout.course', { unit: unitId, at, start: at, spent: 0, mf: env.query('rout.mf', { unit: unitId }, 6), seen: new Set<LocId>() }, null);
+  if (own) return { from: at, cost: new Map([[at, 0]]), prev: new Map(), destinations: new Set(own.ends), onTheWay: new Set(own.steps), sheltered: true };
   // Full ASL: a router need not move through a known minefield and may take a longer route to a shelter instead (ASLRB
   // B28.413), but may rout into, out of or within one at its option (A10.51): the shelters nearest without those hexes
   // and the shelters nearest through them are both legal destinations. The Starter Kit avoids nothing.
@@ -853,6 +870,9 @@ interface RoutView {
   visited?: Set<LocId>;
 }
 
+/** The course a ruleset of its own sets this rout (`rout.course`), or null. */
+const ownCourse = (env: QueryEnv, v: RoutView): RoutCourse | null => env.query('rout.course', { unit: v.unit, at: v.at, start: v.start, spent: v.spent, mf: v.mf, seen: v.seen }, null);
+
 const designates = (env: QueryEnv, unit: PieceId) => env.query('rout.designates', { unit }, false);
 
 /**
@@ -967,7 +987,7 @@ function afterStep(env: QueryEnv, v: RoutView, toLoc: LocId, cost: number, diver
  * reach: with none, "a broken unit may rout to any hex consistent with the above restrictions", and those bar ending
  * beside an unbroken Known enemy unit only, so a hex beside a broken one is a legal end (`endsBesideEnemy`).
  */
-const mustGoOn = (env: QueryEnv, v: RoutView): boolean => v.plan.sheltered && !v.reached && v.at !== v.start && v.plan.destinations.has(v.at) && enemyAdjacent(env, v.side, v.at);
+const mustGoOn = (env: QueryEnv, v: RoutView): boolean => !ownCourse(env, v) && v.plan.sheltered && !v.reached && v.at !== v.start && v.plan.destinations.has(v.at) && enemyAdjacent(env, v.side, v.at);
 
 /**
  * Full ASL: the step brought a Known enemy unit into the router's view that prevents it reaching its designated
@@ -1036,6 +1056,8 @@ function insideAfter(env: QueryEnv, v: RoutView, from: LocId, to: LocId): boolea
  */
 function canStop(env: QueryEnv, v: RoutView): boolean {
   if (v.at === v.start) return false;
+  const own = ownCourse(env, v);
+  if (own) return own.mayStop;
   if (v.plan.destinations.has(v.at)) return !mustGoOn(env, v);
   if (v.diverted && v.way?.has(v.at) && !v.offWay && !endsBesideEnemy(env, v.side, v.at)) return true;
   if (v.inside && isShelter(env, v.at) && !enemyAdjacent(env, v.side, v.at)) return true;
@@ -1068,6 +1090,8 @@ export const routFinishableUninterdicted = (env: QueryEnv, unit: PieceId): boole
  */
 function reachableEnds(env: QueryEnv, v: RoutView, first = false, look = true, safe = false): Set<LocId> {
   const ends = new Set<LocId>();
+  const own = ownCourse(env, v);
+  if (own) return new Set([...(own.mayStop && v.at !== v.start ? [v.at] : []), ...own.ends]);
   if (canStop(env, v)) {
     ends.add(v.at);
     if (first) return ends;
@@ -1156,6 +1180,8 @@ function stepCheck(env: QueryEnv, v: RoutView, toLoc: LocId, lowCrawl: boolean, 
     const first = env.query('rout.stepFirst', { unit: v.unit }, null);
     if (first) return first;
   }
+  const own = ownCourse(env, v);
+  if (own) return lowCrawl || woods || beneath || openGround ? 'Squad Leader has one way to rout (SL 13.4)' : own.steps.includes(toLoc) ? null : own.why;
   if (v.undesignated) return DESIGNATE_FIRST;
   const seen = new Set([...v.seen, ...knownEnemyHexes(env, v.side, v.at)]);
   const err = stepIllegal(env, v.side, v.at, toLoc, seen, v.unit);

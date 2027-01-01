@@ -77,6 +77,8 @@ declare module '@asl/engine' {
     'cc.mayAttack': { ctx: { unit: PieceId }; value: boolean };
     /** Whether a SMC attacks without any MMC in this CC (full ASL: announced, ASLRB A11.14). False by default. */
     'cc.attacksAlone': { ctx: { unit: PieceId }; value: boolean };
+    /** Whether a SMC attacking with MMC may do so only beside the MMC he is stacked on (SK1 3.8); false in Squad Leader. */
+    'cc.leaderBound': { ctx: { unit: PieceId }; value: boolean };
     /**
      * Whether `side` has a CC declaration in the hex other than the attacks `declarationOptions` lists (an AFV's sN or
      * mine dischargers, SK4 Close Combat sidebar, ASLRB A11.622), so its declaration is asked for even with no such attack.
@@ -338,7 +340,7 @@ function declarationIllegal(env: QueryEnv, side: SideId, hex: HexId, attacks: Cc
       const p = pieceOf(env, a);
       if (!smc(env, p) || !at.attackers.some((x) => mmc(env, pieceOf(env, x)))) continue;
       const on = stackedOn(env, p);
-      if (on && !at.attackers.includes(on) && personnelOnly) return `${a} is stacked on ${on}, which must join his attack (or restack him first)`;
+      if (on && !at.attackers.includes(on) && personnelOnly && env.query('cc.leaderBound', { unit: a }, true)) return `${a} is stacked on ${on}, which must join his attack (or restack him first)`;
     }
     if (personnelOnly) {
       for (const t of at.targets) {

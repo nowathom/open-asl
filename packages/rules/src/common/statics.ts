@@ -992,10 +992,10 @@ export interface Weather {
 
 /**
  * The rulebook a scenario plays under: the Starter Kit rules, or full ASL (the SK modules plus the
- * ASL modules that extend, suppress or replace them). The lobby offers each in its own room;
- * @asl/platform's `RulesetId` names the same two.
+ * ASL modules that extend, suppress or replace them), or classic Squad Leader (in development). The lobby offers each in
+ * its own room; @asl/platform's `RulesetId` names the same three.
  */
-export type ScenarioRuleset = 'starter-kit' | 'full-asl';
+export type ScenarioRuleset = 'starter-kit' | 'full-asl' | 'squad-leader';
 
 /** The rulebook a scenario plays under, its default filled in. */
 export const scenarioRuleset = (s: Pick<ScenarioDef, 'ruleset'>): ScenarioRuleset => s.ruleset ?? 'starter-kit';

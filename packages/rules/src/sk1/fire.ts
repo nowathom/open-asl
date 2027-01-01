@@ -445,6 +445,8 @@ declare module '@asl/engine' {
      * ASL: a hero who uses a SW in the phase forfeits his inherent FP (ASLRB A15.23).
      */
     'fire.swForfeitsOwnFp': { ctx: { unit: PieceId; held: number; mode: FireMode }; value: boolean };
+    /** Whether a squad keeps its own FP though it fires these SW in a Player Turn (Squad Leader: two LMGs, SL 17.1); false by default. */
+    'fire.swPairFree': { ctx: { unit: PieceId; sw: PieceId[] }; value: boolean };
     /**
      * Why a FPF declaration may not stand for `holder`, a unit using FPF in it ("must use all its FP and useable MG", SK1
      * 3.3.1): the default fires its usable MG/IFE up to its capability, and its own FP where they leave it any (ASLRB A8.31,
@@ -1332,6 +1334,8 @@ export const fireModule: RuleModule = {
       fpParts?: FpPart[];
       cowerShift?: number;
       inexperienced?: PieceId[];
+      /** Squad Leader: a further hex the same dice roll penetrates to (SL 17.5, 17.6). */
+      penetration?: true;
       explain: { label?: string; id: string }[];
     }>({ type: 'sk1.fire.attack', apply() {} });
     /** A declared attack (or part of one) whose LOS turned out blocked: the firers have still fired. */
@@ -1859,7 +1863,8 @@ function basicIllegal(env: QueryEnv, decl: FireDeclaration, mode: FireMode, side
     // those attacks whatever it fired before, but not within an attack that uses its full SW capability: "use of full
     // SW/Gun capability during such attacks can negate inherent FP in the normal manner" (ASLRB A7.353). A HS that used
     // its LMG in First Fire "can use its LMG or its inherent FP in Subsequent First Fire" (official Q&A to A7.353 & A8.31).
-    if (m?.kind === 'squad' && list.length + usedNow >= 2 && decl.units.includes(holder)) {
+    const freePair = m?.kind === 'squad' && env.query('fire.swPairFree', { unit: holder, sw: [...new Set([...swUsedBy(h), ...list])] }, false);
+    if (m?.kind === 'squad' && !freePair && list.length + usedNow >= 2 && decl.units.includes(holder)) {
       return list.length < 2 ? `A squad firing two SW forfeits its own FP: it has fired another SW this Player Turn (${ruleRef(env, 'SK1 4.0', 'ASLRB A7.351')})` : 'A squad firing two SW forfeits its own FP';
     }
     if ((m?.kind === 'hs' || m?.kind === 'crew') && decl.units.includes(holder)) return `A ${m.kind === 'hs' ? 'half-squad' : 'crew'} firing a weapon forfeits its own FP`;
@@ -1869,7 +1874,7 @@ function basicIllegal(env: QueryEnv, decl: FireDeclaration, mode: FireMode, side
     // In Final Fire a First Fire marker from the MPh is its own FP spent in the Starter Kit (`fire.finalSwUnderHolder`);
     // full ASL judges only the DFPh's own fire (ASLRB A8.1, A8.4: an unfired SW is "still eligible to fire").
     const ownSpent = firedMarker(h) && (mode !== 'final' || env.query('fire.finalSwUnderHolder', { holder, sw: list }, true) || firedOwnFpThisPhase(env, holder));
-    if (ownSpent && !decl.units.includes(holder) && (m?.kind === 'hs' || m?.kind === 'crew' || (m?.kind === 'squad' && list.length + destroyed >= 2))) {
+    if (ownSpent && !decl.units.includes(holder) && (m?.kind === 'hs' || m?.kind === 'crew' || (m?.kind === 'squad' && !freePair && list.length + destroyed >= 2))) {
       if (!exempt) {
         return m.kind === 'squad' ? 'A squad that fired its own FP may not then fire two SW' : `A ${m.kind === 'hs' ? 'half-squad' : 'crew'} that fired its own FP may not then fire a weapon`;
       }
@@ -2758,7 +2763,7 @@ export function markFirers(ctx: Ctx, attack: FireAttackCtx, mode: FireMode, cowe
     const n = now.length + ((h.tags[T.swDestroyed] as number | undefined) ?? 0) + swUsedEarlier(ctx, holder, now);
     const used = swUsedBy(h);
     if (now.some((id) => !used.includes(id))) setTags(ctx, holder, { [T.swUsed]: [...new Set([...used, ...now])].sort().join(',') });
-    if ((m?.kind === 'squad' && n >= 2) || ((m?.kind === 'hs' || m?.kind === 'crew') && n >= 1)) setTags(ctx, holder, { [T.ownFpForfeit]: true });
+    if ((m?.kind === 'squad' && n >= 2 && !ctx.query('fire.swPairFree', { unit: holder, sw: [...new Set([...used, ...now])] }, false)) || ((m?.kind === 'hs' || m?.kind === 'crew') && n >= 1)) setTags(ctx, holder, { [T.ownFpForfeit]: true });
   }
   // A leader "can direct the fire of a MG as many times as the MG can fire" (ASLRB A7.53): directing the Multiple ROF
   // shot of a MG he directed before (a First Fire attack, its MG unmarked) is not his firing again, so he stays First
