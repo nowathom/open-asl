@@ -4,7 +4,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { COL, rulesetOfLobbyChannel, type ChatMessageDoc, type MatchDoc, type PublicProfileDoc } from '@asl/platform';
 import { db, now } from './lib/app';
 import { requireMember, requireString, type Auth } from './lib/auth';
-import { fullAslOpen } from './lib/scenarios';
+import { fullAslOpen, squadLeaderOpen } from './lib/scenarios';
 
 const BAD_WORDS = ['fuck', 'shit', 'cunt', 'nigger', 'faggot'];
 const folded = (value: string) => value.toLocaleLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '').replace(/[013457@$]/g, (c) => ({ '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's' })[c] ?? c);
@@ -14,6 +14,7 @@ async function channelAccess(channelId: string, auth: Auth) {
   const ruleset = rulesetOfLobbyChannel(channelId);
   if (ruleset) {
     if (ruleset === 'full-asl' && !fullAslOpen(auth)) throw new HttpsError('permission-denied', 'Full ASL is not open yet.', { code: 'coming-soon' });
+    if (ruleset === 'squad-leader' && !squadLeaderOpen()) throw new HttpsError('permission-denied', 'Squad Leader is not open yet.', { code: 'coming-soon' });
     return { kind: 'lobby', ruleset, participants: [] as string[] };
   }
   const uid = auth.uid;

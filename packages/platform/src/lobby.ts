@@ -1,7 +1,7 @@
 import type { MatchResult, Timestamp } from './types';
 
 /** The lobby's rooms. Mirrors `ScenarioRuleset` in @asl/rules (platform does not depend on the rules). */
-export type RulesetId = 'starter-kit' | 'full-asl';
+export type RulesetId = 'starter-kit' | 'full-asl' | 'squad-leader';
 export type Competition = 'ranked' | 'friendly';
 export type MatchVisibility = 'public' | 'private';
 
@@ -20,6 +20,8 @@ const CLOSED: ReadonlyArray<RulesetInfo> = [STARTER_KIT, { id: 'full-asl', name:
 const OPEN: ReadonlyArray<RulesetInfo> = [STARTER_KIT, { id: 'full-asl', name: 'Full ASL', enabled: true, description: 'The complete rulebook.' }];
 const IN_DEVELOPMENT: ReadonlyArray<RulesetInfo> = [STARTER_KIT, { id: 'full-asl', name: 'Full ASL', enabled: true, description: 'The complete rulebook — in development. Chapter A arrives a step at a time.' }];
 
+const SQUAD_LEADER: RulesetInfo = { id: 'squad-leader', name: 'Squad Leader', enabled: true, description: 'The 1977 classic — in development. Infantry and machine guns only.' };
+
 /** The rulesets as production players see them: Full ASL coming soon until it is released. */
 export const RULESETS: ReadonlyArray<RulesetInfo> = FULL_ASL_RELEASED ? OPEN : CLOSED;
 
@@ -33,14 +35,15 @@ export const fullAslOpenTo = (caller: { emulator: boolean; admin: boolean }, rel
 /**
  * The rulesets a player may enter. Before release Full ASL opens only behind the development gate (`fullAsl`): a local
  * build against the emulators, or an account with the `admin` custom claim. Once released it is open to everyone. The
+ * classic Squad Leader rules are in development and listed only with `squadLeader` (a build against the emulators). The
  * server checks the same gate before it creates a Full ASL match or post (functions/src/lib/scenarios.ts).
  */
-export function rulesetsFor(fullAsl: boolean, released: boolean = FULL_ASL_RELEASED): ReadonlyArray<RulesetInfo> {
-  if (released) return OPEN;
-  return fullAsl ? IN_DEVELOPMENT : CLOSED;
+export function rulesetsFor(fullAsl: boolean, released: boolean = FULL_ASL_RELEASED, squadLeader = false): ReadonlyArray<RulesetInfo> {
+  const open = released ? OPEN : fullAsl ? IN_DEVELOPMENT : CLOSED;
+  return squadLeader ? [...open, SQUAD_LEADER] : open;
 }
 
-export const isRulesetId = (v: unknown): v is RulesetId => RULESETS.some((r) => r.id === v);
+export const isRulesetId = (v: unknown): v is RulesetId => v === SQUAD_LEADER.id || RULESETS.some((r) => r.id === v);
 
 /** Each ruleset's lobby has its own chat channel: `lobby_starter-kit`, `lobby_full-asl`. */
 export const lobbyChannelId = (ruleset: RulesetId): string => `lobby_${ruleset}`;

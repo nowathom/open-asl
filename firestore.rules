@@ -13,8 +13,10 @@ service cloud.firestore {
     // The Full ASL development gate (as functions/src/lib/scenarios.ts `fullAslOpen`): an admin, or any
     // account on the local emulators, whose tokens are issued for a demo- project.
     function fullAslGate() { return request.auth.token.admin == true || request.auth.token.aud.matches('demo-.*'); }
+    // Squad Leader is in development: the emulators only.
+    function emulator() { return request.auth.token.aud.matches('demo-.*'); }
     // Each ruleset's lobby has its own chat; the Full ASL one only behind the gate.
-    function lobbyChat(channelId) { return channelId == 'lobby_starter-kit' || (channelId == 'lobby_full-asl' && fullAslGate()); }
+    function lobbyChat(channelId) { return channelId == 'lobby_starter-kit' || (channelId == 'lobby_full-asl' && fullAslGate()) || (channelId == 'lobby_squad-leader' && emulator()); }
     // A commentator: reads any match whole, live or finished, hidden information and all (live, held back a Player Turn
     // while a "?" or a hidden unit is in play: `roomServedLive`), and shares a room on it with the other commentators
     // that its players never see. The claim is set only by an administrator through the Admin SDK (a

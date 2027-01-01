@@ -26,6 +26,12 @@ describe('lobby policies', () => {
     expect(rulesetsFor(false)).toEqual(rulesetsFor(false, FULL_ASL_RELEASED));
   });
 
+  it('lists Squad Leader only when asked to, never by default', () => {
+    for (const released of [false, true]) expect(rulesetsFor(true, released).map((r) => r.id)).not.toContain('squad-leader');
+    expect(rulesetsFor(true, true, true).map((r) => r.id)).toEqual(['starter-kit', 'full-asl', 'squad-leader']);
+    expect(rulesetOfLobbyChannel('lobby_squad-leader')).toBe('squad-leader');
+  });
+
   it('gives each ruleset its own lobby chat channel', () => {
     expect(lobbyChannelId('full-asl')).toBe('lobby_full-asl');
     expect(rulesetOfLobbyChannel('lobby_starter-kit')).toBe('starter-kit');

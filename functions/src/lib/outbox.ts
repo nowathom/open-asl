@@ -20,7 +20,7 @@ export interface OutboxDoc {
   kind: 'confirmation' | 'reminder-24h' | 'reminder-30m' | 'cancelled' | 'rescheduled' | 'expired' | 'withdrawn';
   listingId: string;
   /** The game's ruleset (`RulesetId` in @asl/platform): the email links to that lobby's games desk. Older entries are Starter Kit. */
-  rulesetId?: 'starter-kit' | 'full-asl';
+  rulesetId?: 'starter-kit' | 'full-asl' | 'squad-leader';
   scenarioTitle: string;
   /** The post's scenario, for an `expired` notice's link to post it again. */
   scenarioId?: string;

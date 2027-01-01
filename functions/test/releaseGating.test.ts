@@ -46,6 +46,16 @@ describe('the Full ASL release switch', () => {
   });
 });
 
+describe('Squad Leader in development', () => {
+  it('is played on the emulators only, admins included', () => {
+    const scenario = ALL_SCENARIOS.find((s) => s.id === 'demo-squad-leader')!;
+    vi.stubEnv('FUNCTIONS_EMULATOR', undefined);
+    for (const who of [player, admin]) expect(() => requireRuleset(who, scenario)).toThrow(/not open yet/);
+    vi.stubEnv('FUNCTIONS_EMULATOR', 'true');
+    expect(requireRuleset(player, scenario, 'squad-leader')).toBe('squad-leader');
+  });
+});
+
 describe('Full ASL in production', () => {
   const CLASSIC = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 't1', 't2', 't3', 't4', 't5', 't6'].map((c) => `asl-classic-${c}`);
 

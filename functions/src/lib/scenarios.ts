@@ -6,7 +6,7 @@ import { scenarioRuleset, type ScenarioDef, type ScenarioRuleset } from '@asl/ru
 import { RANDOM_SIDE, fullAslOpenTo, type MatchCampaignDoc, type MatchRecordingHeader, type MatchSummary, type RulesetId } from '@asl/platform';
 import type { Auth } from './auth';
 
-// The platform's lobby rulesets and the rules package's scenario rulesets are the same two names.
+// The platform's lobby rulesets and the rules package's scenario rulesets are the same names.
 const sameRulesets: [RulesetId, ScenarioRuleset] extends [ScenarioRuleset, RulesetId] ? true : never = true;
 void sameRulesets;
 
@@ -46,6 +46,9 @@ export const rulesetOf = (scenario: ScenarioDef): RulesetId => scenarioRuleset(s
 export const fullAslOpen = (auth: Auth, released?: boolean): boolean =>
   fullAslOpenTo({ emulator: process.env.FUNCTIONS_EMULATOR === 'true', admin: auth.token.admin === true }, released);
 
+/** The Squad Leader rules are in development: played on the emulators only, whoever asks. */
+export const squadLeaderOpen = (): boolean => process.env.FUNCTIONS_EMULATOR === 'true';
+
 /**
  * The caller may play this scenario's ruleset, and the lobby they asked from (`asked`, when sent)
  * is that ruleset: a Full ASL scenario is never started from the Starter Kit lobby, nor the reverse.
@@ -54,6 +57,7 @@ export function requireRuleset(auth: Auth, scenario: ScenarioDef, asked?: unknow
   const ruleset = rulesetOf(scenario);
   if (asked !== undefined && asked !== ruleset) throw new HttpsError('invalid-argument', 'That scenario belongs to another ruleset.');
   if (ruleset === 'full-asl' && !fullAslOpen(auth)) throw new HttpsError('failed-precondition', 'Full ASL is not open yet.', { code: 'coming-soon' });
+  if (ruleset === 'squad-leader' && !squadLeaderOpen()) throw new HttpsError('failed-precondition', 'Squad Leader is not open yet.', { code: 'coming-soon' });
   return ruleset;
 }
 
