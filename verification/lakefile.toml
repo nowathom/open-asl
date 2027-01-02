@@ -12,7 +12,7 @@ subDir = "typescript-lean"
 [[require]]
 name = "squadLeaderReferee"
 git = "https://github.com/nowathom/squad-leader-referee.git"
-rev = "8145f89c16d89debd0198d859728954dd507eeea"
+rev = "aea6f34c282f8144eec995e260e2575996da6608"
 
 [[lean_lib]]
 name = "Refinement"

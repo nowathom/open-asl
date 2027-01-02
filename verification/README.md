@@ -74,9 +74,9 @@ From `verification/`, run the [offline checker](lean/OpenASLCheck.lean) against 
 lake exe openASLCheck --witnesses --board
 ```
 
-[Board 1](https://github.com/nowathom/squad-leader-referee/blob/8145f89c16d89debd0198d859728954dd507eeea/lean/Boards/Board01/Standard.lean) comes with the pinned referee. No local map files or image tools are needed. A successful witness run reproduces the [documented discrepancies](OPENASL-REFINEMENT.md#map-comparisons). See [Reproduce](OPENASL-REFINEMENT.md#reproduce) for the separate soundness and completeness checks.
+[Board 1](https://github.com/nowathom/squad-leader-referee/blob/aea6f34c282f8144eec995e260e2575996da6608/lean/Boards/Board01/Standard.lean) comes with the pinned referee. No local map files or image tools are needed. A successful witness run reproduces the [documented discrepancies](OPENASL-REFINEMENT.md#map-comparisons). See [Reproduce](OPENASL-REFINEMENT.md#reproduce) for the separate soundness and completeness checks.
 
-To check a local VSQL export as well, supply its four TSV files in `BOARD01` and the matching `bd01.gif` and `bd01.map` in `INPUTS`. This optional [source comparison](https://github.com/nowathom/squad-leader-referee/blob/8145f89c16d89debd0198d859728954dd507eeea/README.md#compare-with-vsql) uses `gzip` and ImageMagick’s `magick`. It rejects a mismatch before running the game. Keep original files outside the repository.
+To check a local VSQL export as well, supply its four TSV files in `BOARD01` and the matching `bd01.gif` and `bd01.map` in `INPUTS`. This optional [source comparison](https://github.com/nowathom/squad-leader-referee/blob/aea6f34c282f8144eec995e260e2575996da6608/README.md#compare-with-vsql) uses `gzip` and ImageMagick’s `magick`. It rejects a mismatch before running the game. Keep original files outside the repository.
 
 ```sh
 lake exe openASLCheck "$BOARD01" --inputs "$INPUTS" --witnesses --board
