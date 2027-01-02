@@ -74,8 +74,9 @@ Remotes: `upstream` is Open-ASL/open-asl, `origin` is the fork. Merge, do not re
 1. `git fetch upstream`, `git switch squad-leader`, `git merge upstream/main`.
 2. If `runtime-archive/manifest.json` conflicts, start from upstream's version; do not merge it by hand. Put this
    branch's pushed builds back into `runtimeIds`, with their migrations.
-3. Build a new runtime as above whenever the merge touched rules or content, even without conflicts.
-4. Run all the checks.
+3. If `README.md` conflicts, keep this branch's version: it links to upstream's README instead of repeating it.
+4. Build a new runtime as above whenever the merge touched rules or content, even without conflicts.
+5. Run all the checks.
 
 ## Contributing back
 
