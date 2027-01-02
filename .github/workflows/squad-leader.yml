@@ -1,0 +1,38 @@
+name: Squad Leader
+on:
+  push:
+    branches: [squad-leader]
+    paths-ignore: ['**/*.md']
+  # By hand (Actions > Squad Leader > Run workflow), with every test: after merging a release of Open ASL.
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run every test, not only the Squad Leader ones
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      ASL_TEST_WORKERS: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Games run on the archived runtime: this fails when rules or content changed without a new one.
+      - run: node scripts/runtime/check.mjs
+      - run: pnpm typecheck
+      - if: ${{ !inputs.full }}
+        run: pnpm exec vitest run --maxWorkers=4 squadLeader slTables rulesets catalog releaseGating lobby
+      - if: ${{ inputs.full }}
+        run: pnpm test:full
