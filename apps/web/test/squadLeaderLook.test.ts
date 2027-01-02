@@ -21,7 +21,7 @@ describe('the look of a Squad Leader game', () => {
     expect(face('ge.LMG')).toContain('>2-8<');
     expect(face('ge.467')).toContain('>4-6-7<');
     expect(face('ru.L102')).toContain('>10-2<');
-    expect(face('ge.LMG', true)).toContain('REPAIR 1');
+    expect(face('ge.LMG', true)).toMatch(/>REPAIR<.*>1</);
     showSlCounters(null);
     expect(counterImage('ge.LMG', false)).toBe(shared);
   });

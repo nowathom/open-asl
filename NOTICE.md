@@ -8,6 +8,7 @@ Credits for the people whose work Open ASL builds on are in `CREDITS.md`.
 | --- | --- |
 | `apps/web/art/counters/`, `apps/web/art/markers/`, `tools/counter-art/art/` | GNU LGPL 2.1 (`LICENSES/LGPL-2.1.txt`), derived from VASL |
 | `packages/content/src/generated/` | GNU LGPL 2.1 (`LICENSES/LGPL-2.1.txt`), derived from VASL |
+| `apps/web/src/game/slSilhouettes.ts` | GNU LGPL 2.1 (`LICENSES/LGPL-2.1.txt`), derived from VASL |
 | `apps/web/art/boards/*.webp` | Neal Ulen's high-resolution board art, redistributed with his permission (see below), except boards 12–13, 15–22, 33, 35, 38 and 41–43, drawn by Open ASL from VASL board data, GNU LGPL 2.1 (`LICENSES/LGPL-2.1.txt`) |
 | `functions/fonts/*.ttf` | SIL Open Font License 1.1 (the `*_OFL.txt` file beside each font) |
 | `apps/web/src/audio/sounds/` | CC0 1.0 (`apps/web/src/audio/sounds/CREDITS.md`) |
@@ -22,6 +23,7 @@ parts of this repository are derived from it and are redistributed under the sam
 | --- | --- | --- |
 | `apps/web/art/counters/` | Counter art, rendered to WebP | SVG and GIF counter images in the VASL 6.7.3 module (`dist/images/` in the VASL repository), rasterised with the module's own fonts |
 | `apps/web/art/markers/` | Marker art, rendered to WebP | The same |
+| `apps/web/src/game/slSilhouettes.ts` | Silhouettes of the Squad Leader counters, as SVG paths | The 48-pixel silhouettes in `dist/images/{ge,ru,am}/svg/` of the VASL repository, traced with potrace |
 | `apps/web/art/boards/{12,13,15,16,17,18,19,20,21,33,35,38,41,42,43}.webp` | Geomorphic board art drawn by Open ASL at twice the VASL geometry | VASL board terrain and symbol positions in `boards/bdFiles/` |
 | `apps/web/art/boards/*/pp*.webp` | Provence terrain variants drawn by Open ASL with scenario overlays | Board geometry and terrain as above, with rules and overlay locations from the [Provence Pack](https://mmpgamers.com/support/asl/pp.zip) |
 | `apps/web/art/boards/22.webp` | Board art of geomorphic board 22, drawn by Open ASL at twice the VASL geometry in the style of the high-resolution boards | The board's `LOSData` (terrain, buildings, roads, stream) and its image (`bd22.gif`, symbol positions) in `boards/bdFiles/` of the VASL repository |
