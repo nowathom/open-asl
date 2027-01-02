@@ -1,0 +1,19 @@
+{
+  "version": "1.1.0",
+  "packages": [
+    {
+      "name": "typescriptLean",
+      "type": "path",
+      "dir": "../../language-semantics/typescript-lean",
+      "configFile": "lakefile.toml",
+      "inherited": false
+    },
+    {
+      "name": "squadLeaderReferee",
+      "type": "path",
+      "dir": "../../squad-leader-referee",
+      "configFile": "lakefile.toml",
+      "inherited": false
+    }
+  ]
+}

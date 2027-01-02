@@ -1,0 +1,37 @@
+name: Squad Leader proofs
+on:
+  push:
+    branches: [squad-leader]
+  pull_request:
+    branches: [squad-leader]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: node --test verification/tools/pin-dependencies.test.mjs
+      - run: node verification/tools/pin-dependencies.mjs --check
+      - run: pnpm install --frozen-lockfile
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: verification
+          auto-config: false
+          build: true
+          build-args: "--wfail"
+      - run: lake test
+        working-directory: verification
+      - name: Compare the runtime with the included Board 1
+        run: lake exe openASLCheck --board
+        working-directory: verification

@@ -14,6 +14,9 @@ Open ASL contributors, and their README follows below, unchanged.
 - **Not in yet:** vehicles, Guns and the later Game Sets.
   [What is in, and what is not](packages/rules/docs/squad-leader.md) lists it rule by rule.
 
+[Lean verification](verification/README.md) checks parts of this ruleset against an independent referee. The
+[report](verification/OPENASL-REFINEMENT.md) documents known differences in legality and game outcomes.
+
 To try it, with the tools named under [Quick start](#quick-start) installed:
 
 ```bash

@@ -18,6 +18,7 @@ rules hold here too.
 | --- | --- |
 | What is in, and what is not | `packages/rules/docs/squad-leader.md` (keep it current) |
 | Rules | `packages/rules/src/sl/`, registered in `index.ts` |
+| Lean proofs and runtime comparisons | [verification](verification/README.md), [results](verification/OPENASL-REFINEMENT.md) |
 | Fire and Close Combat tables | `packages/content/src/slTables.ts` |
 | Counter values | `slCounters` in `packages/content/src/counters.ts` |
 | Scenario 1 (`sl-1`) | `packages/content/src/scenarios/squadLeader.ts` |
@@ -26,6 +27,11 @@ rules hold here too.
 | Messages worded for this game | `apps/web/src/i18n/en/sl.ts` |
 
 The ruleset is open on the local emulators only.
+
+For classic rule changes, run `lake build --wfail` and `lake test` from `verification/`.
+Keep the source-specific proofs in `verification/lean/Refinement/TypeScript/`.
+The independent rules and reusable TypeScript semantics are separate [Lake dependencies](verification/lakefile.toml).
+Check soundness first. A proof of a counterexample is a recorded failure of the implementation.
 
 ## Sources
 

@@ -1,0 +1,177 @@
+name = "openASLVerification"
+version = "0.1.0"
+defaultTargets = ["Refinement", "openASLCheck"]
+testDriver = "Refinement"
+
+[[require]]
+name = "typescriptLean"
+git = "https://github.com/BioDisCo/language-semantics.git"
+rev = "ada208bd9b7c3742974c4ff8bbe2dfc66eb1ab6c"
+subDir = "typescript-lean"
+
+[[require]]
+name = "squadLeaderReferee"
+git = "https://github.com/nowathom/squad-leader-referee.git"
+rev = "8145f89c16d89debd0198d859728954dd507eeea"
+
+[[lean_lib]]
+name = "Refinement"
+srcDir = "lean"
+roots = ["Refinement.TypeScript"]
+globs = ["Refinement.TypeScript.+"]
+needs = ["tsExtractor", "compilerLock", "slTables", "sk1Fire", "sk1Status", "sk1Scenario", "commonPieces", "slMovement", "slBerserk", "commonLocation", "sk1MoveState", "sk1Movement", "sk1Terrain", "sk1FirePhases", "slRally", "coreEngine", "coreRegistry", "commonTurn", "sk1Rout", "sk1CC", "slDefense", "slFire", "slCloseCombat", "engineGeometry", "commonMap", "sk1Victory", "slCard", "classicA", "contentAreas", "slPenetration"]
+
+[[input_file]]
+name = "tsExtractor"
+path = "lean/Refinement/TypeScript/extract.mjs"
+text = true
+
+[[input_file]]
+name = "slTables"
+path = "../packages/content/src/slTables.ts"
+text = true
+
+[[input_file]]
+name = "sk1Fire"
+path = "../packages/rules/src/sk1/fire.ts"
+text = true
+
+[[lean_exe]]
+name = "openASLCheck"
+srcDir = "lean"
+root = "OpenASLCheck"
+
+[[input_file]]
+name = "sk1Status"
+path = "../packages/rules/src/sk1/status.ts"
+text = true
+
+[[input_file]]
+name = "sk1Scenario"
+path = "../packages/rules/src/sk1/scenario.ts"
+text = true
+
+[[input_file]]
+name = "commonPieces"
+path = "../packages/rules/src/common/pieces.ts"
+text = true
+
+[[input_file]]
+name = "slMovement"
+path = "../packages/rules/src/sl/movement.ts"
+text = true
+
+[[input_file]]
+name = "slBerserk"
+path = "../packages/rules/src/sl/berserk.ts"
+text = true
+
+[[input_file]]
+name = "commonLocation"
+path = "../packages/rules/src/common/location.ts"
+text = true
+
+[[input_file]]
+name = "sk1MoveState"
+path = "../packages/rules/src/sk1/moveState.ts"
+text = true
+
+[[input_file]]
+name = "sk1Movement"
+path = "../packages/rules/src/sk1/movement.ts"
+text = true
+
+[[input_file]]
+name = "sk1Terrain"
+path = "../packages/rules/src/sk1/terrain.ts"
+text = true
+
+[[input_file]]
+name = "sk1FirePhases"
+path = "../packages/rules/src/sk1/firePhases.ts"
+text = true
+
+[[input_file]]
+name = "slRally"
+path = "../packages/rules/src/sl/rally.ts"
+text = true
+
+[[input_file]]
+name = "coreEngine"
+path = "../packages/engine/src/core/engine.ts"
+text = true
+
+[[input_file]]
+name = "coreRegistry"
+path = "../packages/engine/src/core/registry.ts"
+text = true
+
+[[input_file]]
+name = "commonTurn"
+path = "../packages/rules/src/common/turn.ts"
+text = true
+
+[[input_file]]
+name = "sk1Rout"
+path = "../packages/rules/src/sk1/rout.ts"
+text = true
+
+[[input_file]]
+name = "sk1CC"
+path = "../packages/rules/src/sk1/closeCombat.ts"
+text = true
+
+[[input_file]]
+name = "slDefense"
+path = "../packages/rules/src/sl/defensiveFire.ts"
+text = true
+
+[[input_file]]
+name = "slFire"
+path = "../packages/rules/src/sl/fire.ts"
+text = true
+
+[[input_file]]
+name = "slCloseCombat"
+path = "../packages/rules/src/sl/closeCombat.ts"
+text = true
+
+[[input_file]]
+name = "engineGeometry"
+path = "../packages/engine/src/hex/geometry.ts"
+text = true
+
+[[input_file]]
+name = "commonMap"
+path = "../packages/rules/src/common/map.ts"
+text = true
+
+[[input_file]]
+name = "sk1Victory"
+path = "../packages/rules/src/sk1/vcKinds.ts"
+text = true
+
+[[input_file]]
+name = "slCard"
+path = "../packages/content/src/scenarios/squadLeader.ts"
+text = true
+
+[[input_file]]
+name = "classicA"
+path = "../packages/content/src/scenarios/classic/asl-classic-a.ts"
+text = true
+
+[[input_file]]
+name = "contentAreas"
+path = "../packages/content/src/scenarios/areas.ts"
+text = true
+
+[[input_file]]
+name = "slPenetration"
+path = "../packages/rules/src/sl/penetration.ts"
+text = true
+
+[[input_file]]
+name = "compilerLock"
+path = "../pnpm-lock.yaml"
+text = true
