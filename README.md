@@ -1,3 +1,37 @@
+# Squad Leader on Open ASL (unofficial fork)
+
+This is an unofficial fork of **[Open ASL](https://github.com/Open-ASL/open-asl)**. It adds the rules of the classic
+**Squad Leader** (1977) as a third ruleset, beside the ASL Starter Kit and full ASL. Everything else is the work of the
+Open ASL contributors, and their README follows below, unchanged.
+
+**State:** in development, modified from Open ASL since 1 January 2027.
+
+- **Playable:** scenario 1, The Guards Counterattack, in hotseat, on your own computer. Online matches have not been
+  tested with this ruleset, and it is not available on openasl.app.
+- **Different from ASL:** no fire during the enemy's movement (Defensive Fire comes after it), the 1977 Infantry Fire and
+  Close Combat tables, penetrating machine-gun fire, berserk Russians, and no pins, ELR, rate of fire or Assault Movement.
+- **Own look:** counters drawn from the values in play, and hints, log and charts worded for this game (in English).
+- **Not in yet:** vehicles, Guns and the later Game Sets.
+  [What is in, and what is not](packages/rules/docs/squad-leader.md) lists it rule by rule.
+
+To try it, with the tools named under [Quick start](#quick-start) installed:
+
+```bash
+git clone --branch squad-leader https://github.com/nowathom/open-asl.git
+cd open-asl
+pnpm install
+pnpm dev
+```
+
+In a second terminal run `pnpm seed you@example.com`, open <http://localhost:5173>, sign in with that address and the
+password `password`, and choose **Squad Leader**.
+
+`squad-leader` is the branch with this work; `main` is a copy of Open ASL. Please report problems with the Squad Leader
+rules here, not to Open ASL. The licence is Open ASL's ([LICENSE](LICENSE)). This fork is not affiliated with or endorsed by
+Open ASL, Multi-Man Publishing or Hasbro.
+
+---
+
 <div align="center">
 
 <img src="apps/web/icons/logo-transparent.png" alt="Open ASL" width="160" />
