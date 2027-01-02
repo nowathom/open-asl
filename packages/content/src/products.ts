@@ -61,6 +61,8 @@ export const PRODUCTS: ProductDef[] = [
   { id: 'asl-classic', name: 'ASL Classic Scenarios', short: 'ASL Classic', series: 'other', publisher: MMP },
   /** The 1977 game, played under its own rules (`squad-leader`). */
   { id: 'squad-leader', name: 'Squad Leader', short: 'SL', series: 'other', publisher: AH, year: 1977 },
+  { id: 'asl-ap1', name: 'Action Pack #1', short: 'AP1', series: 'action-pack', publisher: MMP },
+  { id: 'asl-provence', name: 'Provence Pack', short: 'PP', series: 'other', publisher: MMP },
   // Historical modules
   { id: 'dae', name: 'Decision at Elst', short: 'DaE', series: 'historical', publisher: MMP, year: 2014, ownership: 'verified', status: 'coming-soon', buyUrl: 'https://mmpgamers.com/decision-at-elst-p-13', contents: { scenarios: 4, campaignGames: 1 } },
   // The historical modules installed with this build (`extensions.ts`).
